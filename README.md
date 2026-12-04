@@ -1,6 +1,6 @@
 # Alessa
 
-**Alessa** Nombre de una app móvil dirigida inicialmente a vendedoras independientes, con soporte para perfumes y otros productos.
+Alessa es una app móvil dirigida inicialmente a vendedoras independientes, con soporte para perfumes y otros productos.
 
 ## MVP
 
