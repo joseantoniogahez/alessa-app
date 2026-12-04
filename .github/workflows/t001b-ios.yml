@@ -1,0 +1,54 @@
+name: T-001B iOS packaging probe
+on:
+  push:
+    branches: [verify/t001b-ios]
+permissions:
+  contents: read
+jobs:
+  simulator:
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build unsigned simulator app
+        working-directory: verification/t001b
+        run: |
+          python -m venv "$RUNNER_TEMP/t001b-venv"
+          "$RUNNER_TEMP/t001b-venv/bin/python" -m pip install 'flet[cli]==1.1.4'
+          "$RUNNER_TEMP/t001b-venv/bin/flet" build ios-simulator --yes --python-version 3.12 --project alessa_t001b
+      - name: Install, launch and verify SQLite persistence
+        working-directory: verification/t001b
+        shell: bash
+        run: |
+          set -euo pipefail
+          app="$(find build -type d -name '*.app' -prune | head -n 1)"
+          test -n "$app"
+          bundle="$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")"
+          device="$(xcrun simctl list devices available -j | python -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for k in reversed(sorted(d)) if "iOS-" in k for x in d[k] if x["name"].startswith("iPhone")))' )"
+          xcrun simctl boot "$device"
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl install "$device" "$app"
+          container="$(xcrun simctl get_app_container "$device" "$bundle" data)"
+          for expected in 1 2; do
+            xcrun simctl launch "$device" "$bundle"
+            count=""
+            for attempt in {1..45}; do
+              db="$(find "$container" -type f -name probe.sqlite3 -print -quit)"
+              if [[ -n "$db" ]]; then
+                count="$(sqlite3 "$db" 'SELECT count(*) FROM launch;' 2>/dev/null || true)"
+                [[ "$count" == "$expected" ]] && break
+              fi
+              sleep 2
+            done
+            echo "SQLite persisted launch count: $count (expected $expected)"
+            test "$count" = "$expected"
+            xcrun simctl terminate "$device" "$bundle"
+          done
+      - name: Collect app logs on failure
+        if: failure()
+        run: xcrun simctl spawn booted log show --last 10m --predicate 'process == "Runner"' || true
