@@ -1,6 +1,6 @@
-# Resumen de producto: Nenia (nombre provisional)
+# Resumen de producto: Alessa
 
-**Frase propuesta:** “Nenia — tu negocio en orden.”
+**Nombre:** Alessa, inspirado en Alejandra.
 
 ## Problema y visión
 
