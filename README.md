@@ -1,6 +1,6 @@
 # Perfume Sales Manager
 
-Aplicación privada para registrar inventario, compras, ventas de contado y a crédito, abonos y estadísticas de un negocio de venta de perfumes.
+Aplicación para registrar inventario, compras, ventas de contado y a crédito, abonos y estadísticas de un negocio de venta de perfumes.
 
 El MVP será una aplicación móvil Android/iOS construida con **Flet** y **Python**, en modo **standalone/offline-first**. Los datos se guardan localmente en SQLite. No habrá cuenta, servidor ni sincronización en esta primera etapa.
 
