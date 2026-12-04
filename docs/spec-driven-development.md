@@ -56,7 +56,7 @@ Un prompt útil señala:
 
 Ejemplo:
 
-> Implementa sólo las tareas T-001 y T-002 de `specs/001-standalone-perfume-sales/tasks.md`. Usa los requisitos de `spec.md`; primero informa cualquier contradicción. Añade pruebas para los criterios de aceptación que cubras y no agregues dependencias sin justificar.
+> Revisa T-001 en [las tareas de SPEC-001](../specs/001-standalone-sales/tasks.md). Consulta la especificación y las [reglas técnicas](technical-rules.md). Propón cómo validar el empaquetado de Alessa en Android e iOS. Identifica dependencias y decisiones pendientes sin implementar todavía.
 
 ## Estados sugeridos
 

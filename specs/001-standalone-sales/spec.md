@@ -121,18 +121,18 @@ Servidor, sincronización, SaaS, cuentas de usuarios, multiusuario, cuentas por 
 
 ## Preguntas pendientes
 
-2. ¿Se permiten nombres de producto duplicados? ¿Categoría o código opcional?
-3. ¿Método de costeo: FIFO, promedio u otro?
-4. Al cambiar precio por demora, ¿el precio nuevo aplica al total o sólo al saldo? Recomendación: conservar pagos y añadir ajuste sólo al saldo pendiente.
-5. ¿Cómo afectan devoluciones, cancelaciones y descuentos al saldo, pagos e inventario?
-6. Confirmar si se puede registrar cliente sin teléfono.
-7. Categorías iniciales de gastos.
-8. Exportar CSV, XLSX o ambos y qué datos incluir.
-9. Confirmar captura de inventario inicial y presentación de saldos negativos.
-10. Periodo inicial y fórmulas de estadísticas.
-11. ¿Descuentos separados de la revaloración por demora?
-12. ¿La fecha sugerida es exactamente venta + 3 días o cualquier fecha dentro de ese plazo?
-13. Respaldo/restauración además de la exportación.
+1. ¿Se permiten nombres de producto duplicados? ¿Categoría o código opcional?
+2. ¿Método de costeo: FIFO, promedio u otro?
+3. Al cambiar precio por demora, ¿el precio nuevo aplica al total o sólo al saldo? Recomendación: conservar pagos y añadir ajuste sólo al saldo pendiente.
+4. ¿Cómo afectan devoluciones, cancelaciones y descuentos al saldo, pagos e inventario?
+5. Confirmar si se puede registrar cliente sin teléfono.
+6. Categorías iniciales de gastos.
+7. Exportar CSV, XLSX o ambos y qué datos incluir.
+8. Confirmar captura de inventario inicial y presentación de saldos negativos.
+9. Periodo inicial y fórmulas de estadísticas.
+10. ¿Descuentos separados de la revaloración por demora?
+11. ¿La fecha sugerida es exactamente venta + 3 días o cualquier fecha dentro de ese plazo?
+12. Respaldo/restauración además de la exportación.
 
 ## Decisiones confirmadas por el usuario
 

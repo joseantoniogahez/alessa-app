@@ -2,6 +2,8 @@
 
 Estado: borrador; se detallará tras resolver decisiones de dominio.
 
+Aplicar las [reglas técnicas](../../docs/technical-rules.md). Al preparar el entorno, registrar versiones compatibles, comandos de instalación y validación, dependencias bloqueadas y alcance de cobertura en T-014.
+
 ## Direcciones técnicas candidatas
 
 - Flet para Android/iOS, con Python.
@@ -15,7 +17,7 @@ Estado: borrador; se detallará tras resolver decisiones de dominio.
 
 ## Secuencia propuesta
 
-1. Cerrar nombre y preguntas pendientes de SPEC-001.
+1. Resolver preguntas pendientes de SPEC-001.
 2. Verificar la versión de Flet y la ruta de empaquetado para Android/iOS.
 3. Aprobar método de costeo, esquema y reglas financieras.
 4. Crear estructura de app, entorno y migraciones.
@@ -30,4 +32,4 @@ Estado: borrador; se detallará tras resolver decisiones de dominio.
 
 ## Bloqueos antes de implementación
 
-Nombre final, costeo, ajustes por mora, devoluciones/cancelaciones/descuentos, fórmulas financieras, reglas de clientes y alcance de exportación/respaldo.
+Costeo, ajustes por mora, devoluciones/cancelaciones/descuentos, fórmulas financieras, reglas de clientes y alcance de exportación/respaldo.

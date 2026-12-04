@@ -18,7 +18,7 @@ Estado: descubrimiento; implementación no iniciada.
 - [x] D-012 Incluir gastos, descuentos, devoluciones y cancelaciones en alcance, reglas pendientes.
 - [x] D-013 Zona horaria México fija al inicio, con opción futura de configuración.
 - [x] D-014 Incluir exportación descargable CSV o Excel.
-- [ ] D-015 Aprobar nombre final; propuesta Nenia.
+- [x] D-015 Nombre confirmado: Alessa.
 - [ ] D-016 Definir regla de costo de venta.
 - [ ] D-017 Definir aplicación del cambio de precio por demora.
 - [ ] D-018 Especificar descuentos, devoluciones y cancelaciones.
@@ -29,6 +29,9 @@ Estado: descubrimiento; implementación no iniciada.
 - [ ] D-023 Confirmar regla exacta de fecha sugerida para cobro de contado.
 
 ## Diseño técnico
+
+- [x] Documentar las [reglas técnicas](../../docs/technical-rules.md) y el flujo para Codex.
+- [ ] T-014 Configurar entorno reproducible, Ruff, mypy, pytest, cobertura y hooks según el plan. Documentar comandos y acordar umbrales.
 
 - [ ] T-001 Validar Flet y empaquetado Android/iOS.
 - [ ] T-002 Aprobar arquitectura SQLite, migraciones, costeo y fechas.

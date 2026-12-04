@@ -1,27 +1,12 @@
-# Instrucciones del repositorio para Codex
+# Alessa · Guía para Codex
 
-## Producto y colaboración
+Lee el [README](README.md), el [producto](docs/product-brief.md), las [reglas técnicas](docs/technical-rules.md) y el [flujo SDD](docs/spec-driven-development.md). Para el MVP parte de [SPEC-001](specs/001-standalone-sales/spec.md), su plan y sus tareas.
 
-- Lee `README.md`, `docs/product-brief.md` y la especificación del cambio antes de editar.
-- Este proyecto usa Spec-Driven Development. No implementes cambios sin especificación aprobada.
-- El usuario es responsable de producto: pregunta ante reglas ambiguas que afecten dinero, inventario o estados.
-- No conviertas una sugerencia de Codex en una decisión aprobada sin confirmación explícita del usuario.
-- Mantén documentos y código en español salvo nombres de código, comandos y términos técnicos establecidos en inglés.
-- Explica supuestos, riesgos y alcance en el plan antes de cambios amplios.
-- Divide el trabajo en cambios pequeños. No mezcles refactors ajenos a la especificación.
-- No agregues dependencias sin justificar por qué son necesarias.
+## Cómo trabajar
 
-## Reglas de datos y dinero
-
-- Maneja importes en MXN como enteros de centavos o decimal exacto; nunca uses `float` para operaciones monetarias.
-- Conserva el historial de movimientos: no sobrescribas abonos ni pagos ya registrados.
-- Antes de modificar o revertir una operación financiera, define cómo quedará la auditoría y el inventario.
-- Almacena fechas como fechas locales de negocio y tiempos de creación de forma consistente; define zona horaria antes de implementar recordatorios.
-- No elimines ni reemplaces datos de usuario sin instrucción explícita.
-
-## Calidad
-
-- Cada regla financiera debe tener ejemplos y pruebas automatizadas definidos por la especificación.
-- No declares una tarea terminada sin ejecutar las verificaciones que su especificación exige.
-- Revisa el diff final y actualiza documentación si cambió el comportamiento.
-- No agregues CI, publicación, telemetría ni acceso de red sin especificación aprobada.
+- Identifica la tarea, los requisitos y los criterios de aceptación afectados. Distingue decisiones confirmadas, propuestas y dudas. Implementa el alcance acordado. Si falta una regla que cambia dinero o existencias, documenta la duda y continúa con lo independiente.
+- Sigue las convenciones técnicas y los patrones existentes. Conserva cambios ajenos. Evita refactorizaciones y dependencias fuera de alcance.
+- Documenta en español. Usa nombres de código en inglés. Llama a las usuarias vendedoras independientes.
+- El MVP usa Python, Flet y SQLite local. Mantén las reglas de negocio independientes de los widgets. Preserva el historial de pagos y ajustes. Nunca uses float para dinero ni datos reales en Git.
+- Actualiza especificación, modelo, plan y tareas cuando corresponda en el mismo cambio. Registra decisiones duraderas y sus consecuencias. Una propuesta conserva su estado hasta que se acuerde.
+- Para reglas financieras incluye ejemplos verificables. Sigue la matriz técnica según el alcance autorizado. Revisa el diff y reporta cambios, comprobaciones realizadas, pendientes y decisiones abiertas. No marques como verificado lo que no ejecutaste.

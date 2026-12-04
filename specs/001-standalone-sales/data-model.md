@@ -59,7 +59,7 @@ id, sale_id, amount_delta_minor, reason, occurred_at, previous_agreed_total_mino
 
 ## Cálculos
 
-Saldo pendiente = importe acordado vigente + ajustes adicionales - pagos recibidos.
+Saldo pendiente = importe original acordado + suma de ajustes con signo − pagos recibidos. Si se usa el total vigente, ya incluye los ajustes. Por ejemplo, una venta de $500 con ajuste de +$100 y pagos de $200 deja $400 pendientes.
 
 Inventario registrado = suma de movimientos.
 

@@ -10,13 +10,14 @@ Los precios predeterminados de contado y en abonos se pueden modificar al regist
 
 ## Documentación
 
-- Resumen de producto: docs/product-brief.md
-- Proceso Spec-Driven Development: docs/spec-driven-development.md
-- SPEC-001: specs/001-standalone-perfume-sales/spec.md
-- Modelo de datos: specs/001-standalone-perfume-sales/data-model.md
-- Plan: specs/001-standalone-perfume-sales/plan.md
-- Tareas: specs/001-standalone-perfume-sales/tasks.md
-- Instrucciones para Codex: AGENTS.md
+- [Reglas técnicas de desarrollo](docs/technical-rules.md)
+- [Resumen de producto](docs/product-brief.md)
+- [Proceso Spec-Driven Development](docs/spec-driven-development.md)
+- [SPEC-001](specs/001-standalone-sales/spec.md)
+- [Modelo de datos](specs/001-standalone-sales/data-model.md)
+- [Plan](specs/001-standalone-sales/plan.md)
+- [Tareas](specs/001-standalone-sales/tasks.md)
+- [Instrucciones para Codex](AGENTS.md)
 
 ## Trabajo con GenAI y Codex
 
