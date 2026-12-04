@@ -9,24 +9,39 @@ Estado: descubrimiento; implementación no iniciada.
 - [x] D-003 No bloquear ventas por inventario insuficiente.
 - [x] D-004 Separar envío del costo unitario y registrarlo como gasto.
 - [x] D-005 Marcar compras como pagadas; sin cuentas por pagar.
-- [x] D-006 Identificar clientes por nombre y teléfono.
+- [x] D-006 Identificar clientes por nombre, con teléfono opcional según D-019.
 - [x] D-007 Permitir pagos parciales de contado.
 - [x] D-008 No permitir pagos mayores al saldo; cambio por demora va como ajuste de precio.
 - [x] D-009 Precios de producto son predeterminados y editables por venta.
 - [x] D-010 Pago inicial con fecha y posibilidad de cero; abonos reprogramables.
-- [x] D-011 Sugerir fecha de cobro de contado hasta tres días después.
-- [x] D-012 Incluir gastos, descuentos, devoluciones y cancelaciones en alcance, reglas pendientes.
+- [x] D-011 Sugerir fecha editable de cobro de contado el día de la venta según D-023.
+- [x] D-012 Incluir gastos y reducciones de precio según D-018 y D-019.
 - [x] D-013 Zona horaria México fija al inicio, con opción futura de configuración.
-- [x] D-014 Incluir exportación descargable CSV o Excel.
+- [x] D-014 Incluir reportes descargables en Excel según D-021.
 - [x] D-015 Nombre confirmado: Alessa.
-- [ ] D-016 Definir regla de costo de venta.
-- [ ] D-017 Definir aplicación del cambio de precio por demora.
-- [ ] D-018 Especificar descuentos, devoluciones y cancelaciones.
-- [ ] D-019 Aprobar categorías de gastos y obligatoriedad de teléfono.
-- [ ] D-020 Definir indicadores y fórmulas.
-- [ ] D-021 Elegir CSV, XLSX o ambos, contenidos y respaldo/restauración.
-- [ ] D-022 Definir inventario inicial, stock negativo visible y nombres duplicados.
-- [ ] D-023 Confirmar regla exacta de fecha sugerida para cobro de contado.
+- [x] D-016 Asignar costo por FIFO, usando primero las unidades compradas primero.
+- [x] D-017 Aplicar el nuevo precio en abonos al total y conservar los pagos recibidos.
+- [x] D-018 Permitir reducciones de precio antes de cerrar la venta y después de recibir pagos. Devoluciones, cancelaciones y reembolsos quedan fuera del MVP.
+- [x] D-019 Registrar gastos con nombre e importe, sin categorías. El teléfono del cliente es opcional.
+- [x] D-020 Definir los siete indicadores y sus fórmulas en la [especificación](spec.md#indicadores).
+- [x] D-021 Exportar reportes en Excel e incluir respaldo y restauración. El formato se confirma en D-035.
+- [x] D-022 Permitir omitir inventario inicial. Mostrar 0 disponibles y el faltante cuando el saldo sea negativo. Exigir nombres únicos con la presentación en el nombre cuando varíe.
+- [x] D-023 Sugerir el día de la venta como fecha editable de cobro de contado.
+
+- [x] D-024 Mantener el catálogo sin categoría ni código de producto en el MVP.
+- [x] D-025 Crear una compra «Por confirmar» por las unidades faltantes, con costo provisional igual al precio unitario aplicado en la venta.
+- [x] D-026 Aplicar las reducciones al total de la venta. Aplicar la validación y reapertura de cartera de D-032.
+- [x] D-027 Recalcular estadísticas con los datos vigentes y sugerir como inicio la fecha más antigua entre ventas, compras y gastos.
+- [x] D-028 Incluir una hoja de resumen y otra de detalle en Excel según FR-032.
+- [x] D-029 Comparar nombres en minúsculas y conservar la escritura original.
+- [x] D-030 Exigir costo unitario al capturar inventario inicial.
+- [x] D-031 Conservar el costo de la venta original al confirmar una compra provisional.
+- [x] D-032 Rechazar un total menor a lo cobrado. Corregir primero cualquier abono mal registrado. Solicitar nueva fecha de cobro si el ajuste reabre el saldo de una venta liquidada.
+
+- [x] D-033 Crear automáticamente la compra provisional a partir de la venta y permitir confirmar o modificar su costo en Compras.
+- [x] D-034 Corregir importe y, si corresponde, fecha de recepción de un abono. Conservar el historial y recalcular saldo e indicadores.
+- [x] D-035 Respaldar y restaurar con un archivo SQLite según el [flujo aprobado](plan.md#respaldo-y-restauración).
+- [x] D-036 Registrar la recepción y el pago de una compra provisional mediante el flujo habitual de compras. Confirmar o corregir su costo conserva el costo registrado en la venta original.
 
 ## Diseño técnico
 
@@ -34,18 +49,18 @@ Estado: descubrimiento; implementación no iniciada.
 - [ ] T-014 Configurar entorno reproducible, Ruff, mypy, pytest, cobertura y hooks según el plan. Documentar comandos y acordar umbrales.
 
 - [ ] T-001 Validar Flet y empaquetado Android/iOS.
-- [ ] T-002 Aprobar arquitectura SQLite, migraciones, costeo y fechas.
+- [ ] T-002 Aprobar arquitectura SQLite, migraciones y modelo de lotes FIFO, compras provisionales por faltantes y fechas.
 - [ ] T-003 Aprobar plan y verificaciones.
 
 ## Implementación después de aprobar la especificación
 
 - [ ] T-004 Crear esqueleto Flet.
 - [ ] T-005 Implementar dinero, fechas y dominio con pruebas.
-- [ ] T-006 Implementar productos, clientes, inventario y movimientos.
-- [ ] T-007 Implementar compras pagadas y gastos.
-- [ ] T-008 Implementar ventas de contado y en abonos.
-- [ ] T-009 Implementar pagos, reprogramaciones y ajustes de precio.
+- [ ] T-006 Implementar nombres únicos, teléfono opcional, inventario inicial opcional con costo requerido y visualización de faltantes (FR-001, FR-004, FR-005, FR-007, FR-013).
+- [ ] T-007 Implementar compras pagadas con lotes y gastos con nombre e importe, con envío separado, e indicador y confirmación de costo en Compras (FR-006, FR-008 a FR-012).
+- [ ] T-008 Implementar ventas de contado y en abonos, precios editables, asignación FIFO, compra provisional por faltantes con costo fijo en la venta y fecha de contado sugerida y editable (FR-003, FR-014 a FR-018, BR-011).
+- [ ] T-009 Implementar pagos, reprogramaciones y ajustes auditables que recalculan el saldo (FR-019 a FR-023). Verificar el rechazo por debajo de lo cobrado, la corrección previa de importe y fecha de abonos y la solicitud de fecha al reabrir saldo.
 - [ ] T-010 Implementar cartera ordenada.
-- [ ] T-011 Implementar estadísticas aprobadas.
-- [ ] T-012 Implementar exportación y respaldo.
+- [ ] T-011 Implementar los siete indicadores con fecha inicial y recálculo histórico. Verificar los ejemplos del periodo (FR-028 a FR-031).
+- [ ] T-012 Implementar reportes XLSX con resumen y detalle, respaldo y restauración (FR-032, FR-034). Verificar apertura del Excel, recuperación de datos e historiales desde SQLite y conservación de los datos actuales si la restauración falla.
 - [ ] T-013 Verificar en Android e iOS.

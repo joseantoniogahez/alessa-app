@@ -25,8 +25,8 @@ El usuario dirige el producto y aprueba las reglas de negocio. Codex propone, im
 
 ## Privacidad
 
-El repositorio es público. No incluir datos reales de clientes, ventas, respaldos ni secretos en Git. En el MVP, los datos del negocio se guardan en el dispositivo. La app debe incluir exportación descargable antes de considerarse lista para uso real.
+El repositorio es público. No incluir datos reales de clientes, ventas, respaldos ni secretos en Git. En el MVP, los datos del negocio se guardan en el dispositivo. La app debe incluir reportes descargables en Excel, respaldo y restauración antes de considerarse lista para uso real.
 
 ## Estado
 
-La documentación está en descubrimiento. SPEC-001 sigue en borrador; quedan por definir costeo de ventas, ajustes por demora, devoluciones/cancelaciones/descuentos y fórmulas estadísticas.
+SPEC-001 sigue en borrador. Las reglas confirmadas del MVP y las preguntas de diseño pendientes se detallan en la especificación.
