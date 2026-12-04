@@ -1,32 +1,48 @@
 # Tareas de SPEC-001
 
-Estado: no iniciar implementación hasta aprobación de la especificación.
+Estado: descubrimiento; implementación no iniciada.
 
-## Descubrimiento y decisiones
+## Descubrimiento
 
-- [ ] T-001 Confirmar usuarios, dispositivos y nombre del proyecto.
-- [ ] T-002 Cerrar reglas de producto/variantes e inventario.
-- [ ] T-003 Cerrar costo de adquisición, envío y método de costeo.
-- [ ] T-004 Cerrar venta de contado, parcialidades y fecha esperada.
-- [ ] T-005 Cerrar ventas a crédito, pago inicial, abonos y sobrepagos.
-- [ ] T-006 Definir cliente y datos personales necesarios.
-- [ ] T-007 Definir cancelaciones, devoluciones, descuentos y gastos.
-- [ ] T-008 Definir métricas financieras y periodos.
-- [ ] T-009 Definir exportación/respaldo y restauración.
+- [x] D-001 Enfocar inicialmente en vendedoras independientes y permitir otros productos.
+- [x] D-002 Distinguir productos por nombre.
+- [x] D-003 No bloquear ventas por inventario insuficiente.
+- [x] D-004 Separar envío del costo unitario y registrarlo como gasto.
+- [x] D-005 Marcar compras como pagadas; sin cuentas por pagar.
+- [x] D-006 Identificar clientes por nombre y teléfono.
+- [x] D-007 Permitir pagos parciales de contado.
+- [x] D-008 No permitir pagos mayores al saldo; cambio por demora va como ajuste de precio.
+- [x] D-009 Precios de producto son predeterminados y editables por venta.
+- [x] D-010 Pago inicial con fecha y posibilidad de cero; abonos reprogramables.
+- [x] D-011 Sugerir fecha de cobro de contado hasta tres días después.
+- [x] D-012 Incluir gastos, descuentos, devoluciones y cancelaciones en alcance, reglas pendientes.
+- [x] D-013 Zona horaria México fija al inicio, con opción futura de configuración.
+- [x] D-014 Incluir exportación descargable CSV o Excel.
+- [ ] D-015 Aprobar nombre final; propuesta Nenia.
+- [ ] D-016 Definir regla de costo de venta.
+- [ ] D-017 Definir aplicación del cambio de precio por demora.
+- [ ] D-018 Especificar descuentos, devoluciones y cancelaciones.
+- [ ] D-019 Aprobar categorías de gastos y obligatoriedad de teléfono.
+- [ ] D-020 Definir indicadores y fórmulas.
+- [ ] D-021 Elegir CSV, XLSX o ambos, contenidos y respaldo/restauración.
+- [ ] D-022 Definir inventario inicial, stock negativo visible y nombres duplicados.
+- [ ] D-023 Confirmar regla exacta de fecha sugerida para cobro de contado.
 
 ## Diseño técnico
 
-- [ ] T-010 Validar Flet y empaquetado Android/iOS.
-- [ ] T-011 Aceptar arquitectura, modelo SQLite y migraciones.
-- [ ] T-012 Aprobar plan de implementación y verificaciones.
+- [ ] T-001 Validar Flet y empaquetado Android/iOS.
+- [ ] T-002 Aprobar arquitectura SQLite, migraciones, costeo y fechas.
+- [ ] T-003 Aprobar plan y verificaciones.
 
-## Implementación (sólo al aprobar)
+## Implementación después de aprobar la especificación
 
-- [ ] T-013 Crear esqueleto de app y configuración de desarrollo.
-- [ ] T-014 Implementar dominio de dinero y pruebas.
-- [ ] T-015 Implementar inventario por lotes y compras.
-- [ ] T-016 Implementar ventas, saldos, pagos e historial.
-- [ ] T-017 Implementar inicio con próximos cobros ordenados.
-- [ ] T-018 Implementar estadísticas con reconciliación.
-- [ ] T-019 Implementar respaldo/exportación y restauración.
-- [ ] T-020 Verificar flujos completos en Android y iOS.
+- [ ] T-004 Crear esqueleto Flet.
+- [ ] T-005 Implementar dinero, fechas y dominio con pruebas.
+- [ ] T-006 Implementar productos, clientes, inventario y movimientos.
+- [ ] T-007 Implementar compras pagadas y gastos.
+- [ ] T-008 Implementar ventas de contado y en abonos.
+- [ ] T-009 Implementar pagos, reprogramaciones y ajustes de precio.
+- [ ] T-010 Implementar cartera ordenada.
+- [ ] T-011 Implementar estadísticas aprobadas.
+- [ ] T-012 Implementar exportación y respaldo.
+- [ ] T-013 Verificar en Android e iOS.
