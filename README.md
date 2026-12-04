@@ -1,71 +1,31 @@
-# Perfume Sales Manager
+# Nenia
 
-Aplicación para registrar inventario, compras, ventas de contado y a crédito, abonos y estadísticas de un negocio de venta de perfumes.
+**Nenia — tu negocio en orden.** Nombre provisional para una app móvil dirigida inicialmente a vendedoras independientes (“nenis”), con soporte para perfumes y otros productos.
 
-El MVP será una aplicación móvil Android/iOS construida con **Flet** y **Python**, en modo **standalone/offline-first**. Los datos se guardan localmente en SQLite. No habrá cuenta, servidor ni sincronización en esta primera etapa.
+## MVP
+
+App Android/iOS con Flet y Python, standalone y offline. SQLite local almacena productos, clientes, inventario, compras pagadas, gastos, ventas de contado o en abonos, pagos, cartera e indicadores. El envío se registra como gasto separado del costo unitario.
+
+Los precios predeterminados de contado y en abonos se pueden modificar al registrar la venta. También podrá actualizarse el importe acordado si una venta de contado se retrasa y debe pasar al precio en abonos. El historial de pagos y ajustes se conserva.
+
+## Documentación
+
+- Resumen de producto: docs/product-brief.md
+- Proceso Spec-Driven Development: docs/spec-driven-development.md
+- SPEC-001: specs/001-standalone-perfume-sales/spec.md
+- Modelo de datos: specs/001-standalone-perfume-sales/data-model.md
+- Plan: specs/001-standalone-perfume-sales/plan.md
+- Tareas: specs/001-standalone-perfume-sales/tasks.md
+- Instrucciones para Codex: AGENTS.md
+
+## Trabajo con GenAI y Codex
+
+El usuario dirige el producto y aprueba las reglas de negocio. Codex propone, implementa y revisa cambios con base en especificaciones versionadas. Cada cambio sigue descubrimiento, especificación, revisión, aprobación, planificación, implementación y verificación. No se inventan reglas financieras para resolver ambigüedades.
+
+## Privacidad
+
+El repositorio es público. No incluir datos reales de clientes, ventas, respaldos ni secretos en Git. En el MVP, los datos del negocio se guardan en el dispositivo. La app debe incluir exportación descargable antes de considerarse lista para uso real.
 
 ## Estado
 
-Estamos en etapa de descubrimiento/documentación. La especificación inicial está en `specs/001-standalone-perfume-sales/`.
-
-## Objetivos del MVP
-
-- Registrar productos y existencias.
-- Registrar pedidos de compra, costo de productos y envío.
-- Calcular costo unitario puesto en inventario, incluyendo el envío distribuido.
-- Definir precio de contado y precio de crédito por producto.
-- Registrar ventas de contado con pago pendiente o pagado.
-- Registrar ventas a crédito, pago inicial, abonos variables y fecha del siguiente cobro.
-- Mostrar pagos de contado pendientes y abonos por cobrar ordenados por fecha.
-- Consultar estadísticas de ventas, gastos, costo de ventas y ganancias.
-
-## Principios de trabajo con GenAI y Codex
-
-El usuario dirige el producto y toma decisiones. Codex propone, implementa y revisa cambios a partir de instrucciones explícitas y del contexto versionado en el repositorio.
-
-- No implementar funcionalidades sin una especificación aprobada para el cambio.
-- Mantener requisitos, decisiones, plan y tareas junto al código.
-- Trabajar en cambios pequeños y revisables.
-- Codex debe explicar supuestos y dudas; no inventar reglas de negocio.
-- Toda regla financiera debe tener ejemplos y pruebas automatizadas antes de usarse.
-- Las decisiones aprobadas se registran como ADR.
-- El usuario revisa el diff y decide sobre cada cambio.
-
-## Flujo Spec-Driven Development
-
-1. Aclarar el problema y el resultado esperado.
-2. Crear o actualizar una especificación en `specs/`.
-3. Revisar criterios de aceptación y preguntas abiertas con el usuario.
-4. Registrar decisiones técnicas o de dominio en `docs/adr/`.
-5. Crear un plan de implementación con tareas pequeñas y verificables.
-6. Implementar sólo el alcance aprobado.
-7. Ejecutar las verificaciones definidas en la especificación.
-8. Revisar el diff, actualizar documentación y cerrar la tarea.
-
-## Estructura prevista
-
-```
-.
-├── AGENTS.md
-├── README.md
-├── docs/
-│   ├── product-brief.md
-│   ├── spec-driven-development.md
-│   └── adr/
-└── specs/
-    └── 001-standalone-perfume-sales/
-        ├── spec.md
-        ├── data-model.md
-        ├── plan.md
-        └── tasks.md
-```
-
-## Primeros pasos
-
-- Revisar la especificación inicial y responder las preguntas abiertas.
-- Aprobar el modelo de inventario, precios, cartera y costo de envío.
-- Después crear el plan técnico detallado y comenzar la implementación.
-
-## Privacidad y datos
-
-El repositorio es público. No incluir datos comerciales reales, respaldos ni secretos en Git. Los datos de la app se guardarán en el dispositivo durante esta etapa. Exportación, respaldo y restauración se definirán antes de usar la app con información real.
+La documentación está en descubrimiento. SPEC-001 sigue en borrador; quedan por definir costeo de ventas, ajustes por demora, devoluciones/cancelaciones/descuentos y fórmulas estadísticas.
