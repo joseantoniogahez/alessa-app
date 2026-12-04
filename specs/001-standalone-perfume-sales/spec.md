@@ -2,7 +2,7 @@
 
 - Estado: Draft
 - Fecha: 2026-12-04
-- Nombre propuesto: Nenia (provisional)
+- Nombre de la app: Alessa, inspirado en Alejandra.
 - Plataformas: Android e iOS
 - Cliente: Flet / Python
 - Persistencia: SQLite local
@@ -121,7 +121,7 @@ Servidor, sincronización, SaaS, cuentas de usuarios, multiusuario, cuentas por 
 
 ## Preguntas pendientes
 
-1. Nombre definitivo: propuesta Nenia (“Neni” + nombre propio), “tu negocio en orden”.
+1. Nombre definitivo: Alessa (inspirado en Alejandra). Esta decisión ya fue confirmada.
 2. ¿Se permiten nombres de producto duplicados? ¿Categoría o código opcional?
 3. ¿Método de costeo: FIFO, promedio u otro?
 4. Al cambiar precio por demora, ¿el precio nuevo aplica al total o sólo al saldo? Recomendación: conservar pagos y añadir ajuste sólo al saldo pendiente.
