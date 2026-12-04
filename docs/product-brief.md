@@ -8,7 +8,7 @@ Vendedoras independientes necesitan llevar productos, costo de compra, gastos, e
 
 ## Usuarios
 
-MVP para una vendedora desde su teléfono. Enfoque inicial: las llamadas “Nenis”. No se incluye multiusuario.
+MVP para una vendedora desde su teléfono. Enfoque inicial: vendedoras independientes. No se incluye multiusuario.
 
 ## Alcance del MVP
 
