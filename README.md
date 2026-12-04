@@ -1,6 +1,6 @@
-# Nenia
+# Alessa
 
-**Nenia — tu negocio en orden.** Nombre provisional para una app móvil dirigida inicialmente a vendedoras independientes (“nenis”), con soporte para perfumes y otros productos.
+**Alessa** Nombre de una app móvil dirigida inicialmente a vendedoras independientes (“nenis”), con soporte para perfumes y otros productos.
 
 ## MVP
 
