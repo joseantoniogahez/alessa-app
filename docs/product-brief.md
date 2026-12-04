@@ -1,49 +1,39 @@
-# Resumen de producto: Perfume Sales Manager
+# Resumen de producto: Nenia (nombre provisional)
 
-## Problema
+**Frase propuesta:** “Nenia — tu negocio en orden.”
 
-La persona que vende perfumes necesita saber qué productos compró, cuánto le costaron realmente, qué inventario conserva, cuánto ha vendido y qué dinero debe cobrar. Las ventas pueden pagarse de contado unos días después o liquidarse mediante abonos flexibles.
+## Problema y visión
+
+Vendedoras independientes necesitan llevar productos, costo de compra, gastos, existencias, ventas, cobros y abonos. Algunas ventas se pagan días después o en varios abonos. La app inicia con perfumes, pero debe permitir administrar otros productos y operar sin internet.
 
 ## Usuarios
 
-MVP de una sola persona que administra un negocio desde su teléfono. No se ha definido si otras personas de la familia compartirán acceso.
+MVP para una vendedora desde su teléfono. Enfoque inicial: las llamadas “Nenis”. No se incluye multiusuario.
 
-## Visión
+## Alcance del MVP
 
-Una app móvil simple que permita capturar operaciones cotidianas con rapidez y consultar la situación de cobros, existencias y resultados sin conexión a internet.
-
-## Alcance del primer MVP
-
-- Catálogo de perfumes y variantes necesarias para distinguir presentaciones.
-- Registro de pedidos de compra y sus partidas.
-- Registro de costo de producto y envío.
-- Existencias disponibles.
-- Precios vigentes de contado y crédito.
-- Registro de ventas y sus artículos.
-- Venta de contado con pago inmediato o pendiente.
-- Venta a crédito con pago inicial opcional, abonos de cualquier monto y siguiente fecha esperada de cobro.
-- Cartera ordenada por fecha: ventas de contado pendientes y abonos próximos.
-- Resumen financiero por periodo.
-- Persistencia local en SQLite.
+- Catálogo genérico por nombre, con precios predeterminados de contado y en abonos.
+- Inventario inicial opcional y movimientos por compras/ventas.
+- No bloquear ventas por inventario insuficiente; mostrar advertencia y diferencia.
+- Compras recibidas y pagadas, con costo unitario por producto.
+- Envío y otros gastos registrados por separado del costo unitario.
+- Clientes con nombre y teléfono.
+- Ventas de contado pagadas, pendientes o parcialmente pagadas.
+- Ventas en abonos, pago inicial fechado (puede ser cero), abonos variables y reprogramación del siguiente cobro.
+- Ajuste auditable del precio acordado cuando una venta de contado se retrasa y pasa al precio en abonos.
+- Inicio con cobros ordenados por fecha.
+- Estadísticas por periodo con fórmulas visibles.
+- Exportación descargable CSV o Excel.
+- Persistencia SQLite local y operación offline.
 
 ## Fuera de alcance inicial
 
-- Backend, SaaS, inicio de sesión y sincronización entre dispositivos.
-- Multiusuario, roles y permisos.
-- Compras en línea o integración con proveedores.
-- Cobros con tarjeta, pagos electrónicos o comprobantes fiscales.
-- Notificaciones remotas.
-- Multi-moneda.
-- Contabilidad fiscal completa.
+Servidor, SaaS, cuentas, sincronización, multiusuario, cuentas por pagar, pagos electrónicos, facturación fiscal, notificaciones push y contabilidad fiscal completa.
 
-## Métricas de utilidad
+## Éxito
 
-- El usuario puede registrar una compra y conocer el costo unitario con envío.
-- El usuario puede registrar una venta y ver existencias reducidas.
-- La pantalla inicial identifica los cobros pendientes y su fecha.
-- El saldo de una venta a crédito coincide con precio acordado menos los pagos registrados.
-- Las estadísticas pueden reconciliar ventas, pagos recibidos, costo de ventas y gastos.
+La usuaria registra compras/gastos, vende, cobra, consulta existencias y cartera, revisa indicadores y exporta sus datos sin depender de internet.
 
-## Criterio de éxito
+## Privacidad
 
-El usuario puede operar un ciclo completo —compra, inventario, venta de contado o crédito, cobro y consulta de resultados— en el dispositivo, sin hoja de cálculo paralela para los movimientos cubiertos por el MVP.
+El código está en un repo público, pero nunca se subirán datos reales de clientes, operaciones, exportaciones ni secretos. La información comercial reside en el dispositivo.
