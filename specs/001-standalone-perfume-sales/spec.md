@@ -121,7 +121,6 @@ Servidor, sincronización, SaaS, cuentas de usuarios, multiusuario, cuentas por 
 
 ## Preguntas pendientes
 
-1. Nombre definitivo: Alessa (inspirado en Alejandra). Esta decisión ya fue confirmada.
 2. ¿Se permiten nombres de producto duplicados? ¿Categoría o código opcional?
 3. ¿Método de costeo: FIFO, promedio u otro?
 4. Al cambiar precio por demora, ¿el precio nuevo aplica al total o sólo al saldo? Recomendación: conservar pagos y añadir ajuste sólo al saldo pendiente.
@@ -137,4 +136,4 @@ Servidor, sincronización, SaaS, cuentas de usuarios, multiusuario, cuentas por 
 
 ## Decisiones confirmadas por el usuario
 
-La app inicia orientada a Nenis, pero admite otros productos; se identifican productos por nombre; inventario insuficiente no bloquea venta; envío se registra como gasto separado; compras pagadas; cliente con nombre y teléfono; contado puede tener parcialidades; no hay pagos por encima del saldo; los precios predeterminados se pueden ajustar por venta; pago inicial fechado y puede ser cero; se reprograman abonos; contado sugiere fecha límite hasta tres días; incluir descuentos, devoluciones, cancelaciones y gastos, con reglas por especificar; zona horaria México fija al inicio; exportación descargable CSV o Excel.
+La app se llama Alessa, nombre inspirado en Alejandra, y está orientada a vendedoras independientes, pero admite otros productos; se identifican productos por nombre; inventario insuficiente no bloquea venta; envío se registra como gasto separado; compras pagadas; cliente con nombre y teléfono; contado puede tener parcialidades; no hay pagos por encima del saldo; los precios predeterminados se pueden ajustar por venta; pago inicial fechado y puede ser cero; se reprograman abonos; contado sugiere fecha límite hasta tres días; incluir descuentos, devoluciones, cancelaciones y gastos, con reglas por especificar; zona horaria México fija al inicio; exportación descargable CSV o Excel.
