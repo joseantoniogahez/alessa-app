@@ -44,6 +44,7 @@ Las tablas usan identificadores UUID en texto. Los importes en MXN se guardan co
 
 - Reservar `PRAGMA application_id` para identificar una base Alessa y `PRAGMA user_version` para la versión. La primera migración crea el esquema v1. Ejecutar migraciones ordenadas en transacciones y avanzar la versión solo al completar cada migración.
 - La migración v2 añade compras, partidas, gastos y claves de operación. Los lotes de apertura conservan su costo y dejan nula la referencia a la partida de compra. Las referencias a la venta y a sus partidas se incorporan en T-008, cuando existan las tablas de ventas.
+- La migración v3 añade ventas, partidas, asignaciones de costo, pagos iniciales y vencimientos. Vincula las compras provisionales y los movimientos con la venta que los originó. Cada asignación guarda su costo unitario en centavos, incluso cuando se confirma o corrige la partida provisional. Los vencimientos vigentes corresponden a ventas con saldo.
 - Para abrir un respaldo, comprobar el identificador, rechazar versiones futuras o incompatibles y aplicar en una copia temporal las migraciones disponibles. Ejecutar `integrity_check` y `foreign_key_check` antes de activar la copia. Si falla algún paso, conservar la base actual. El [plan de respaldo](plan.md#respaldo-y-restauración) describe el flujo aprobado.
 
 ## Casos verificables

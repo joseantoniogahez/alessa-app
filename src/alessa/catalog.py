@@ -143,6 +143,11 @@ class Catalog:
         return customer_id
 
     def customers(self) -> list[CustomerDetails]:
+        return [CustomerDetails(row["name"], row["phone"]) for row in self._customer_rows()]
+
+    def customer_choices(self) -> list[tuple[str, CustomerDetails]]:
+        return [(row["id"], CustomerDetails(row["name"], row["phone"])) for row in self._customer_rows()]
+
+    def _customer_rows(self) -> list[sqlite3.Row]:
         with closing(connect(self._path)) as connection:
-            rows = connection.execute("SELECT name, phone FROM customer ORDER BY name, id").fetchall()
-        return [CustomerDetails(row["name"], row["phone"]) for row in rows]
+            return connection.execute("SELECT id, name, phone FROM customer ORDER BY name, id").fetchall()

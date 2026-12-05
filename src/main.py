@@ -8,6 +8,8 @@ from alessa.catalog import Catalog
 from alessa.catalog_view import CatalogView
 from alessa.purchases import Purchases
 from alessa.purchases_view import PurchasesView
+from alessa.sales import Sales
+from alessa.sales_view import SalesView
 
 
 async def main(page: ft.Page) -> None:
@@ -26,6 +28,7 @@ async def main(page: ft.Page) -> None:
         path = Path(storage) / "Alessa" / "alessa.sqlite3"
         catalog = Catalog(path)
         purchases = Purchases(path)
+        sales = Sales(path)
     except (OSError, sqlite3.Error, ValueError) as error:
         message = (
             str(error)
@@ -40,7 +43,13 @@ async def main(page: ft.Page) -> None:
     purchases_view = PurchasesView(view, purchases)
 
     def show_home() -> None:
-        view.show("Próximos cobros", ft.Text("Los cobros pendientes aparecerán aquí."))
+        view.show(
+            "Próximos cobros",
+            ft.FilledButton("Ventas", icon=ft.Icons.POINT_OF_SALE, on_click=sales_view.open_sales),
+            ft.Text("Los cobros pendientes aparecerán aquí."),
+        )
+
+    sales_view = SalesView(view, sales, show_home)
 
     async def navigate(_event: ft.Event[ft.NavigationBar]) -> None:
         screens[navigation.selected_index]()

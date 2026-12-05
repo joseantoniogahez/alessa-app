@@ -61,7 +61,7 @@ Estado · Implementación iniciada. Esqueleto Flet comprobado en Windows.
 - [x] T-005 Implementar dinero, fechas y reglas base de saldo con pruebas (NFR-003, FR-016, FR-019, FR-021 a FR-023 y FR-033). Dominio financiero al 100 % de líneas y ramas. [Evidencia](plan.md#dominio-base--t-005)
 - [x] T-006 Implementar productos, teléfono opcional, inventario inicial opcional con costo requerido y visualización de movimientos y faltantes (FR-001, FR-002, FR-004, FR-007 y FR-013). La venta con faltantes corresponde a T-008. [Evidencia](plan.md#catálogo-e-inventario-inicial--t-006)
 - [x] T-007 Implementar compras pagadas con lotes y gastos con nombre e importe, con envío separado, e indicador y confirmación de costo en Compras (FR-006, FR-008 a FR-012). [Evidencia](plan.md#compras-y-gastos--t-007)
-- [ ] T-008 Implementar ventas de contado y en abonos, precios editables, asignación FIFO, compra provisional por faltantes con costo fijo en la venta y fecha de contado sugerida y editable (FR-003, FR-014 a FR-018, BR-011).
+- [x] T-008 Implementar ventas de contado y en abonos, precios editables, asignación FIFO, compra provisional por faltantes con costo fijo en la venta y fecha de contado sugerida y editable (FR-003, FR-014 a FR-018, BR-011). [Evidencia](plan.md#registro-de-ventas--t-008)
 - [ ] T-009 Implementar pagos, reprogramaciones y ajustes auditables que recalculan el saldo (FR-019 a FR-023). Verificar el rechazo por debajo de lo cobrado, la corrección previa de importe y fecha de abonos y la solicitud de fecha al reabrir saldo.
 - [ ] T-010 Implementar cartera ordenada.
 - [ ] T-011 Implementar los siete indicadores con fecha inicial y recálculo histórico. Verificar los ejemplos del periodo (FR-028 a FR-031).

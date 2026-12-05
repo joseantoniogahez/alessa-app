@@ -113,7 +113,17 @@ Compras permite registrar varias partidas, capturar las fechas de recepción y p
 
 La migración v2 conserva los lotes de apertura y añade compras, partidas, gastos y claves de operación. En Windows, con una base temporal, se confirmó una compra provisional ficticia de $150 a $120 con $30 de envío. También se guardó una compra habitual de dos unidades a $110 cada una. Se comprobó en SQLite que los dos lotes conservan sus costos unitarios y el único registro de envío es de $30.
 
-Pytest cubre la migración v1 a v2 con datos previos, la reapertura, los gastos con y sin vínculo, el rollback y el reintento concurrente. El escenario de una unidad faltante registra primero el lote habitual de $110 y deja pendiente la provisional. Al confirmar esta última como otra compra real por $120, queda una unidad disponible y el desembolso de ambas compras suma $230. La prueba parte de una venta simulada en SQLite. T-008 agrega la creación de la compra provisional al vender y verificará que la confirmación conserve el costo histórico de esa venta.
+Pytest cubre la migración v1 a v2 con datos previos, la reapertura, los gastos con y sin vínculo, el rollback y el reintento concurrente. El escenario de una unidad faltante registra primero el lote habitual de $110 y deja pendiente la provisional. Al confirmar esta última como otra compra real por $120, queda una unidad disponible y el desembolso de ambas compras suma $230. La prueba de T-007 partió de una venta simulada en SQLite.
+
+## Registro de ventas · T-008
+
+Desde Inicio se abre Ventas. La captura propone el precio por modalidad y permite modificarlo en cada partida. Si hay faltantes, muestra las unidades disponibles y advierte que se creará una compra provisional. Para contado con saldo, se toma la fecha de la venta si la vendedora deja en blanco la fecha de cobro. En abonos se conserva el pago inicial fechado, incluido el de cero. Las ventas en abonos con saldo requieren fecha del próximo abono y admiten un importe esperado informativo.
+
+El caso de uso guarda en una transacción la venta, sus partidas, los movimientos, las asignaciones FIFO, la compra provisional cuando corresponde, el pago inicial y el vencimiento. Pytest comprobó la migración v2 a v3 con datos previos, el costo FIFO de $260 para tres unidades, el rollback y el reintento concurrente. También comprobó que una venta con costo de $240 conserva ese costo después de confirmar la compra provisional a $120. Una venta posterior usa el lote confirmado cuando quedan unidades disponibles.
+
+En Flet para Windows se registró una venta ficticia de contado de $300 con una unidad en inventario a $90 y otra faltante. Se verificaron el aviso, el vencimiento en la fecha de la venta y la compra «Por confirmar» con costo provisional de $150. Se ejercitó también la captura en abonos mediante los eventos de Flet, con cambio de precio, fecha de próximo abono y navegación a Compras. Los pagos posteriores y los ajustes corresponden a T-009.
+
+La revisión comprobó que el precio editado se conserva al alternar entre contado y abonos, incluso si coincide con el precio predeterminado de la otra modalidad. Con dos ventas concurrentes de un producto con una unidad disponible, solo una recibió el costo del lote y la otra generó una compra provisional.
 
 ## Verificación de persistencia · T-002
 

@@ -6,7 +6,7 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 from uuid import uuid4
 
-from alessa.database import connect, initialize
+from alessa.database import connect, initialize, record_operation
 from alessa.domain.catalog import SQLITE_MAX_INTEGER
 from alessa.domain.dates import audit_timestamp, business_today
 from alessa.domain.purchases import Expense, PurchaseDates, PurchaseLine
@@ -141,18 +141,9 @@ class Purchases:
         ]
 
     def _perform(self, key: str, kind: str, save: Callable[[sqlite3.Connection, datetime], str]) -> str:
-        with closing(connect(self._path)) as connection, connection:
-            connection.execute("BEGIN IMMEDIATE")
-            receipt = connection.execute(
-                "SELECT kind, result_id FROM operation_receipt WHERE id = ?", (key,)
-            ).fetchone()
-            if receipt is not None:
-                if receipt["kind"] != kind:
-                    raise ValueError("Esta operación ya se usó para otro registro.")
-                return str(receipt["result_id"])
-            result = save(connection, audit_timestamp(self._clock()))
-            connection.execute("INSERT INTO operation_receipt VALUES (?, ?, ?)", (key, kind, result))
-        return result
+        return record_operation(
+            self._path, key, kind, lambda connection: save(connection, audit_timestamp(self._clock()))
+        )
 
     @staticmethod
     def _lines(connection: sqlite3.Connection, purchase_id: str) -> tuple[StoredPurchaseLine, ...]:

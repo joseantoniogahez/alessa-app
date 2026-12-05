@@ -65,7 +65,7 @@ def test_migrates_opening_lot_and_adds_paid_purchase_with_separate_shipping(tmp_
                 purchase.lines[1].id,
             ),
         ]
-        assert connection.execute("PRAGMA user_version").fetchone()[0] == 2
+        assert connection.execute("PRAGMA user_version").fetchone()[0] == len(MIGRATIONS)
         assert connection.execute("PRAGMA foreign_key_check").fetchall() == []
 
 
@@ -76,7 +76,10 @@ def test_regular_purchase_and_provisional_confirmation_are_independent(tmp_path:
     product_id = catalog.add_product(ProductDetails("Perfume", 15_000, 18_000))
     with closing(connect(path)) as connection, connection:
         connection.execute(
-            "INSERT INTO inventory_movement VALUES ('sale', ?, NULL, 'sale', -1, ?, ?)",
+            """
+            INSERT INTO inventory_movement (id, product_id, kind, quantity_delta, occurred_on, recorded_at)
+            VALUES ('sale', ?, 'sale', -1, ?, ?)
+            """,
             (product_id, RECEIVED.isoformat(), STAMP),
         )
         connection.execute(
@@ -86,7 +89,13 @@ def test_regular_purchase_and_provisional_confirmation_are_independent(tmp_path:
             """,
             (RECEIVED.isoformat(), STAMP, STAMP),
         )
-        connection.execute("INSERT INTO purchase_line VALUES ('estimated', 'pending', ?, 1, 15000)", (product_id,))
+        connection.execute(
+            """
+            INSERT INTO purchase_line (id, purchase_id, product_id, quantity, unit_cost_minor)
+            VALUES ('estimated', 'pending', ?, 1, 15000)
+            """,
+            (product_id,),
+        )
 
     assert purchases.purchases()[0].lines[0].details.unit_cost_minor == 15_000
     assert catalog.products()[0].shortage == 1

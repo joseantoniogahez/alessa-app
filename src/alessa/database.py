@@ -1,4 +1,5 @@
 import sqlite3
+from collections.abc import Callable
 from contextlib import closing
 from pathlib import Path
 
@@ -112,6 +113,75 @@ MIGRATIONS = (
         ) STRICT
         """,
     ),
+    (
+        """
+        CREATE TABLE sale (
+            id TEXT PRIMARY KEY NOT NULL,
+            customer_id TEXT NOT NULL REFERENCES customer(id),
+            sold_on TEXT NOT NULL,
+            mode TEXT NOT NULL CHECK (mode IN ('cash', 'installments')),
+            original_total_minor INTEGER NOT NULL CHECK (original_total_minor >= 0),
+            total_minor INTEGER NOT NULL CHECK (total_minor >= 0),
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        ) STRICT
+        """,
+        "CREATE INDEX sale_sold_on ON sale(sold_on)",
+        """
+        CREATE TABLE sale_line (
+            id TEXT PRIMARY KEY NOT NULL,
+            sale_id TEXT NOT NULL REFERENCES sale(id),
+            product_id TEXT NOT NULL REFERENCES product(id),
+            position INTEGER NOT NULL CHECK (position >= 0),
+            quantity INTEGER NOT NULL CHECK (quantity > 0),
+            unit_price_minor INTEGER NOT NULL CHECK (unit_price_minor >= 0),
+            UNIQUE (sale_id, position)
+        ) STRICT
+        """,
+        "ALTER TABLE purchase ADD COLUMN source_sale_id TEXT REFERENCES sale(id)",
+        "CREATE UNIQUE INDEX purchase_source_sale ON purchase(source_sale_id)",
+        "ALTER TABLE purchase_line ADD COLUMN source_sale_line_id TEXT REFERENCES sale_line(id)",
+        "CREATE UNIQUE INDEX purchase_line_source_sale ON purchase_line(source_sale_line_id)",
+        "ALTER TABLE inventory_movement ADD COLUMN sale_line_id TEXT REFERENCES sale_line(id)",
+        "CREATE UNIQUE INDEX inventory_movement_sale_line ON inventory_movement(sale_line_id)",
+        """
+        CREATE TABLE sale_cost_allocation (
+            id TEXT PRIMARY KEY NOT NULL,
+            sale_line_id TEXT NOT NULL REFERENCES sale_line(id),
+            quantity INTEGER NOT NULL CHECK (quantity > 0),
+            unit_cost_minor INTEGER NOT NULL CHECK (unit_cost_minor >= 0),
+            lot_id TEXT REFERENCES inventory_lot(id),
+            provisional_line_id TEXT REFERENCES purchase_line(id),
+            CHECK ((lot_id IS NULL) <> (provisional_line_id IS NULL)),
+            UNIQUE (sale_line_id, lot_id),
+            UNIQUE (provisional_line_id)
+        ) STRICT
+        """,
+        "CREATE INDEX sale_cost_allocation_lot ON sale_cost_allocation(lot_id)",
+        """
+        CREATE TABLE payment (
+            id TEXT PRIMARY KEY NOT NULL,
+            sale_id TEXT NOT NULL REFERENCES sale(id),
+            kind TEXT NOT NULL CHECK (kind IN ('initial', 'payment')),
+            amount_minor INTEGER NOT NULL CHECK (amount_minor >= 0),
+            received_on TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        ) STRICT
+        """,
+        "CREATE UNIQUE INDEX payment_initial ON payment(sale_id) WHERE kind = 'initial'",
+        "CREATE INDEX payment_sale ON payment(sale_id)",
+        """
+        CREATE TABLE receivable_schedule (
+            id TEXT PRIMARY KEY NOT NULL,
+            sale_id TEXT NOT NULL REFERENCES sale(id),
+            due_on TEXT NOT NULL,
+            expected_minor INTEGER CHECK (expected_minor >= 0),
+            created_at TEXT NOT NULL,
+            superseded_at TEXT
+        ) STRICT
+        """,
+        "CREATE UNIQUE INDEX receivable_active_sale ON receivable_schedule(sale_id) WHERE superseded_at IS NULL",
+    ),
 )
 
 
@@ -139,3 +209,16 @@ def initialize(path: Path) -> None:
             for statement in migration:
                 connection.execute(statement)
             connection.execute(f"PRAGMA user_version = {next_version}")
+
+
+def record_operation(path: Path, key: str, kind: str, save: Callable[[sqlite3.Connection], str]) -> str:
+    with closing(connect(path)) as connection, connection:
+        connection.execute("BEGIN IMMEDIATE")
+        receipt = connection.execute("SELECT kind, result_id FROM operation_receipt WHERE id = ?", (key,)).fetchone()
+        if receipt is not None:
+            if receipt["kind"] != kind:
+                raise ValueError("Esta operación ya se usó para otro registro.")
+            return str(receipt["result_id"])
+        result = save(connection)
+        connection.execute("INSERT INTO operation_receipt VALUES (?, ?, ?)", (key, kind, result))
+    return result
