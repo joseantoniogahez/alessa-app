@@ -30,3 +30,4 @@ Las decisiones confirmadas de [SPEC-001](../../specs/001-standalone-sales/tasks.
 | D-034 · Corrección de abonos | Corregir solo importe o también fecha | Permitir corregir importe y fecha de recepción, conservar historial y recalcular con los datos vigentes. |
 | D-035 · Respaldo | Copia SQLite o formato de intercambio | Usar un archivo SQLite descargable. Validar el archivo, conservar una copia previa y pedir confirmación antes de restaurar. |
 | D-036 · Recepción y pago | Flujo especial para compras provisionales o flujo habitual | Registrar recepción y pago en el flujo habitual. Confirmar el costo de compra conserva el costo de la venta original. |
+| D-037 · Compras independientes | Vincular la compra habitual a una provisional o mantener ambas separadas | Guardarlas por separado. Confirmar la provisional solo si corresponde a otra compra real. Cada compra real genera sus propios movimientos y gastos una sola vez. |

@@ -1,6 +1,6 @@
 # Tareas de SPEC-001
 
-Estado: descubrimiento; implementación no iniciada.
+Estado · Especificación, diseño y plan aprobados. Implementación pendiente.
 
 ## Descubrimiento
 
@@ -43,16 +43,19 @@ Estado: descubrimiento; implementación no iniciada.
 - [x] D-035 Respaldar y restaurar con un archivo SQLite según el [flujo aprobado](plan.md#respaldo-y-restauración).
 - [x] D-036 Registrar la recepción y el pago de una compra provisional mediante el flujo habitual de compras. Confirmar o corregir su costo conserva el costo registrado en la venta original.
 
+- [x] D-037 Mantener separadas las compras habituales y provisionales. Confirmar una provisional solo si corresponde a otra compra real.
+
 ## Diseño técnico
 
 - [x] Documentar las [reglas técnicas](../../docs/technical-rules.md) y el flujo para Codex.
 - [ ] T-014 Configurar entorno reproducible, Ruff, mypy, pytest, cobertura y hooks según el plan. Documentar comandos y acordar umbrales.
 
-- [ ] T-001 Validar Flet y empaquetado Android/iOS.
-- [ ] T-002 Aprobar arquitectura SQLite, migraciones y modelo de lotes FIFO, compras provisionales por faltantes y fechas.
-- [ ] T-003 Aprobar plan y verificaciones.
+- [x] T-001A Validar Flet y empaquetado en Android (NFR-005). APK instalado y persistencia sin conexión comprobada en emulador. [Evidencia](plan.md#validación-de-empaquetado--t-001)
+- [x] T-001B Validar empaquetado en iOS (NFR-005). App sin firma instalada en simulador y persistencia comprobada con conexiones externas restringidas en Python. [Evidencia](plan.md#validación-de-empaquetado--t-001)
+- [x] T-002 Aprobar el [diseño SQLite](data-model.md) de migraciones, fechas, lotes FIFO, compras provisionales y pagos auditables.
+- [x] T-003 Aprobar [SPEC-001](spec.md), el [plan técnico y sus verificaciones](plan.md).
 
-## Implementación después de aprobar la especificación
+## Implementación
 
 - [ ] T-004 Crear esqueleto Flet.
 - [ ] T-005 Implementar dinero, fechas y dominio con pruebas.
@@ -63,4 +66,4 @@ Estado: descubrimiento; implementación no iniciada.
 - [ ] T-010 Implementar cartera ordenada.
 - [ ] T-011 Implementar los siete indicadores con fecha inicial y recálculo histórico. Verificar los ejemplos del periodo (FR-028 a FR-031).
 - [ ] T-012 Implementar reportes XLSX con resumen y detalle, respaldo y restauración (FR-032, FR-034). Verificar apertura del Excel, recuperación de datos e historiales desde SQLite y conservación de los datos actuales si la restauración falla.
-- [ ] T-013 Verificar en Android e iOS.
+- [ ] T-013 Verificar el flujo completo en Android e iOS, incluida la prueba del MVP con desconexión total.

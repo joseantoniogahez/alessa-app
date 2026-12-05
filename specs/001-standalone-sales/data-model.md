@@ -1,70 +1,56 @@
-# Modelo de datos propuesto
+# Modelo de datos de SPEC-001
 
-Estado: Draft; refleja respuestas del usuario y requiere decisiones finales antes de implementación.
+Estado · Aprobado el 4 de diciembre de 2026 en T-002. Este diseño implementa las [reglas aprobadas](spec.md).
 
-## Principios
+## Esquema lógico
 
-- Importes en centavos enteros.
-- Preservar historial de pagos y ajustes.
-- El envío no forma parte del costo unitario: se registra como gasto.
-- Productos genéricos por nombre.
-- Guardado de cada operación financiera e inventario dentro de transacciones SQLite.
-- Diseñar IDs que no impidan futura sincronización.
+Las tablas usan identificadores UUID en texto. Los importes en MXN se guardan como centavos enteros. Las cantidades de unidades se guardan como enteros. Las claves foráneas conservan la relación con los registros que componen el historial.
 
-## Entidades
+| Tabla | Campos principales y restricciones |
+| --- | --- |
+| `product` | `id`, `name`, `name_key` único, `active`, precios predeterminados en centavos y fechas de auditoría. `name_key` se obtiene en Python con `name.lower()`. |
+| `customer` | `id`, `name`, `phone` opcional, notas y fechas de auditoría. |
+| `purchase` | `id`, `source_sale_id` opcional y único para la compra provisional, proveedor opcional, `created_on`, `received_on`, `paid_on`, `status` (`pending_confirmation`, `paid`) y fechas de auditoría. Recepción y pago son nulos mientras la compra sigue provisional. |
+| `purchase_line` | `id`, `purchase_id`, `product_id`, `source_sale_line_id` opcional, cantidad y costo unitario. La referencia a la partida original distingue las unidades que generaron la compra provisional. |
+| `inventory_lot` | `id`, `product_id`, `purchase_line_id` opcional y único, `stocked_on`, `recorded_at`, cantidad ingresada, cantidad aplicada a cubrir el saldo de inventario negativo y costo unitario. En apertura, el lote se vincula con un movimiento de apertura. |
+| `inventory_movement` | `id`, `product_id`, tipo, `quantity_delta`, `occurred_on`, `recorded_at` y referencia a la partida de venta o al lote de ingreso según el tipo. La suma por producto da la existencia registrada. |
+| `sale` | `id`, `customer_id`, `sold_on`, modalidad vigente, total original, total vigente y fechas de auditoría. El saldo y la liquidación se derivan del total vigente y los pagos efectivos. |
+| `sale_line` | `id`, `sale_id`, `product_id`, cantidad, orden y precio unitario aplicado. Conserva los valores de captura. |
+| `sale_cost_allocation` | `id`, `sale_line_id`, cantidad, costo unitario histórico y origen. El origen identifica exactamente un lote FIFO o una partida de compra provisional. |
+| `expense` | `id`, `name`, importe, `incurred_on`, `paid_on`, indicador de envío y `purchase_id` opcional. |
+| `payment` | `id`, `sale_id`, tipo, importe original, fecha original de recepción y fecha de auditoría. Se guarda el pago inicial de cero para conservar su fecha y distinguirlo de una captura incompleta. |
+| `payment_correction` | `id`, `payment_id`, revisión consecutiva única por abono, importe y fecha efectiva corregidos, y fecha de auditoría. Cada corrección añade una fila. |
+| `receivable_schedule` | `id`, `sale_id`, `due_on`, importe esperado opcional, `created_at` y `superseded_at`. Índice único parcial para permitir un solo vencimiento vigente por venta. |
+| `sale_adjustment` | `id`, `sale_id`, total anterior y nuevo, motivo, fecha de auditoría y modalidad anterior y nueva cuando cambie. El importe del ajuste se deriva de ambos totales. |
+| `operation_receipt` | Clave de operación única, tipo y referencia al resultado. Se escribe junto con los efectos de la operación para devolver el mismo resultado ante un reintento. |
 
-### Product
+## Operaciones e integridad
 
-id UUID, name, active, default_cash_price_minor, default_installment_price_minor, created_at, updated_at. Nombre único. Conservar la escritura original. Comparar en minúsculas para exigir unicidad. La presentación forma parte del nombre cuando varía.
+- **Venta.** En una transacción, guardar venta y partidas, asignar lotes disponibles por fecha de ingreso y registrar costo histórico, movimientos y compra provisional, junto con el pago inicial y vencimiento cuando correspondan. En empates FIFO ordenar por el instante de registro del lote y luego por su identificador. Cada partida distribuye toda su cantidad entre asignaciones FIFO y provisionales. El costo provisional por unidad es el precio aplicado al guardar la venta.
+- **Faltantes.** La venta reduce la existencia registrada por la cantidad completa. La compra provisional queda visible en Compras desde ese momento. Su creación carece de movimiento de entrada y de desembolso. Al registrar la recepción y el pago, el flujo habitual guarda el costo confirmado, incorpora el ingreso de unidades una sola vez y registra el desembolso en su fecha efectiva. La asignación histórica de la venta conserva el costo inicial. Una compra habitual del mismo producto se guarda por separado y deja la provisional «Por confirmar». Solo confirmar la provisional cuando corresponda a otra compra real.
+- **Disponibilidad FIFO tras un ingreso.** Del nuevo lote, aplicar primero hasta el máximo del faltante visible antes de la entrada. Las unidades restantes del lote quedan disponibles para ventas nuevas. Esta compensación afecta la disponibilidad por producto y mantiene separadas las compras. Guardar la cantidad aplicada en el lote y conservar el costo de las ventas previas.
+- **Abonos.** La vista de abonos efectivos toma la última revisión, o los valores originales si el abono carece de correcciones. Al dar de alta o corregir un pago, validar el total de abonos efectivos contra el total vigente, considerando una sola vez el abono corregido. Saldos, cartera e indicadores se calculan con los valores efectivos. Guardar el pago o corrección y el cambio de vencimiento en una sola transacción cuando corresponda.
+- **Ajustes.** Verificar que el nuevo total cubra lo efectivamente cobrado. Registrar el ajuste y actualizar el total vigente dentro de la misma transacción. Con saldo cero, cerrar el vencimiento vigente. Si una venta liquidada vuelve a tener saldo por un ajuste, exigir una fecha nueva y crear el vencimiento en la misma operación.
+- **Concurrencia.** Activar `PRAGMA foreign_keys = ON` en cada conexión. Los casos de uso adquieren la transacción de escritura antes de consultar saldos o lotes para decidir una mutación. Comparan la clave de operación y reutilizan el resultado registrado al reintentar. Las restricciones `CHECK`, `UNIQUE` y claves foráneas cubren integridad local. El caso de uso valida reglas que abarcan varias filas dentro de la misma transacción.
 
-### Customer
+## Fechas y consultas
 
-id UUID, name, phone, notes opcionales, created_at, updated_at. El campo phone es opcional.
+- Guardar fechas de negocio y vencimientos como `YYYY-MM-DD` en America/Mexico_City. Guardar instantes de auditoría en UTC. Inyectar el reloj para sugerencias dependientes del día actual.
+- Indexar ventas por `sold_on`, compras y gastos por `paid_on`, correcciones por abono y revisión, movimientos por producto y lotes por producto y orden FIFO. La cartera usa el vencimiento vigente y el saldo efectivo.
+- Usar la fecha de venta para ventas y costo vendido. Usar las fechas efectivas de recepción de pagos y desembolsos para cobros y gastos. Para sugerir el inicio de estadísticas, considerar las fechas de los registros de ventas, compras y gastos según la [especificación](spec.md#indicadores).
+- Existencia visible = máximo entre cero y la suma de movimientos. Faltante visible = máximo entre cero y el opuesto de esa suma. Ganancia bruta estimada conserva el costo histórico asignado a cada unidad vendida.
 
-### Purchase
+## Migraciones y respaldo
 
-id UUID, supplier opcional, received_on, paid_at, status (paid o pending_confirmation), notes opcionales. La compra provisional se vincula con la venta y sus partidas faltantes. Se crea automáticamente al guardar la venta. La pantalla de compras muestra su estado y permite confirmar o modificar el costo propuesto. Las fechas de recepción y pago efectivos quedan sin valor hasta que se registran mediante el flujo habitual de compras.
+- Reservar `PRAGMA application_id` para identificar una base Alessa y `PRAGMA user_version` para la versión. La primera migración crea el esquema v1. Ejecutar migraciones ordenadas en transacciones y avanzar la versión solo al completar cada migración.
+- Para abrir un respaldo, comprobar el identificador, rechazar versiones futuras o incompatibles y aplicar en una copia temporal las migraciones disponibles. Ejecutar `integrity_check` y `foreign_key_check` antes de activar la copia. Si falla algún paso, conservar la base actual. El [plan de respaldo](plan.md#respaldo-y-restauración) describe el flujo aprobado.
 
-### PurchaseLine / InventoryLot
+## Casos verificables
 
-id, purchase_id, product_id, quantity_received, unit_purchase_cost_minor, quantity_remaining. Conserva costo por partida para calcular costo de venta. Asignar unidades por FIFO, desde la compra más antigua con unidades disponibles. Conservar las asignaciones de lote, cantidad y costo por partida de venta. Para unidades faltantes, guardar la cantidad cubierta por la compra provisional y el costo inicial igual al precio unitario aplicado.
-
-### Expense
-
-id, name, amount_minor, incurred_on, purchase_id opcional, description opcional, paid_at. Identificar el envío para desglosarlo en reportes y permitir vincularlo a una compra. Conservar el envío fuera del costo unitario.
-
-### InventoryMovement
-
-id, product_id, movement_type (opening_balance, purchase, sale, adjustment), quantity_delta, reference_id, occurred_at, note. Puede producir saldo negativo porque la venta se guarda aunque falten unidades. El inventario de apertura requiere un costo unitario por lote de apertura.
-
-### Sale
-
-id, customer_id, sold_at, price_mode (cash/installments), status, agreed_total_minor, created_at.
-
-### SaleLine
-
-id, sale_id, product_id, quantity, applied_unit_price_minor, cost_basis_minor. Conservar el precio aplicado y el detalle de las asignaciones a lotes FIFO, incluido el costo provisional al registrar el faltante. Confirmar la compra provisional conserva ese costo en la venta original.
-
-### Payment
-
-id, sale_id, amount_minor, received_at, payment_type (cash_payment, installment_initial, installment), note. El pago inicial puede ser cero. Conservar el historial de correcciones de importe y fecha de recepción. Usar una sola versión vigente por abono para saldo y estadísticas. Queda por decidir si se guarda un registro de importe cero.
-
-### ReceivableSchedule
-
-id, sale_id, due_on, expected_amount_minor nullable, schedule_type (cash_balance/installment), created_at, superseded_at. Al registrar una venta de contado con saldo, se propone el día de la venta como fecha editable. Reprogramar crea nueva programación sin borrar la anterior.
-
-### SaleAdjustment
-
-id, sale_id, amount_delta_minor, reason, occurred_at, previous_agreed_total_minor, new_agreed_total_minor. Los cambios por demora y las reducciones después de registrar la venta se guardan como ajustes firmados. Los pagos conservan sus importes y fechas en el historial. Validar que el nuevo total cubra lo efectivamente cobrado. Si la venta estaba liquidada y vuelve a tener saldo, crear una nueva programación de cobro en la misma transacción.
-
-## Cálculos
-
-Saldo pendiente = importe original acordado + suma de ajustes con signo − pagos recibidos. Si se usa el total vigente, ya incluye los ajustes. Por ejemplo, una venta de $500 con ajuste de +$100 y pagos de $200 deja $400 pendientes.
-
-Inventario registrado = suma de movimientos. Disponibles = máximo entre cero e inventario registrado. Faltante = máximo entre cero y el opuesto del inventario registrado.
-
-Costo de mercancía vendida = cantidades vendidas por el costo unitario asignado por FIFO. Los gastos de envío se reportan aparte. Las fechas de venta y pago alimentan los indicadores definidos en la [especificación](spec.md#indicadores).
-
-## Decisiones pendientes de modelo
-
-Representación del historial de correcciones de abonos y persistencia del pago inicial de cero.
+| Caso | Resultado esperado |
+| --- | --- |
+| Lotes de dos unidades a $80 y dos a $100, venta de tres | Costo FIFO $260, una unidad disponible del segundo lote. |
+| Venta de dos unidades a $150 con una unidad disponible a $90 | Costo histórico $240, una compra provisional a $150 y 0 disponibles con faltante de una unidad. Confirmar esa unidad a $120 preserva $240 de costo vendido. El pago efectivo de la compra aporta $120 a gastos de su periodo. |
+| Faltante de una unidad y compra habitual de una unidad a $110 | Existencia cero y gasto efectivo de $110. La compra provisional sigue pendiente. Si después se confirma otra compra real a $120, queda una unidad disponible y los gastos de ambas compras suman $230 si se pagaron en el mismo periodo. |
+| Venta de $500, abono de $200 corregido a $100 con cambio de fecha | Un solo cobro efectivo de $100 en la fecha corregida, saldo de $400 e historial con los valores originales. |
+| Venta liquidada de $500 ajustada a $600 | Saldo $100 y un vencimiento nuevo. Si falla el registro del vencimiento, la venta sigue liquidada y el ajuste se revierte. |

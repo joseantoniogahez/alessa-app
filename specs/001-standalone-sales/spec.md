@@ -1,6 +1,6 @@
 # SPEC-001: Control standalone de ventas e inventario
 
-- Estado: Draft
+- Estado: Approved
 - Fecha: 2026-12-04
 - Nombre de la app: Alessa, inspirado en Alejandra.
 - Plataformas: Android e iOS
@@ -38,7 +38,7 @@ Permitir a vendedoras independientes controlar productos, compras pagadas, gasto
 ### Compras y gastos
 
 - FR-008: Registrar compra recibida con fecha, partidas, producto, cantidad y costo unitario.
-- FR-009: Las compras registradas como recibidas se consideran pagadas. Al guardar una venta con unidades faltantes, crear automáticamente una compra vinculada a la venta, con los productos y cantidades faltantes y un costo unitario provisional igual al precio unitario aplicado. En la pantalla de compras, mostrar «Por confirmar» y permitir confirmar el costo propuesto o modificarlo antes de confirmar. Registrar la recepción y el pago efectivo con el flujo habitual de compras. Confirmar la compra conserva el costo registrado en la venta original. El MVP no lleva cuentas por pagar.
+- FR-009: Las compras registradas como recibidas se consideran pagadas. Al guardar una venta con unidades faltantes, crear automáticamente una compra vinculada a la venta, con los productos y cantidades faltantes y un costo unitario provisional igual al precio unitario aplicado. En la pantalla de compras, mostrar «Por confirmar» y permitir confirmar el costo propuesto o modificarlo antes de confirmar. Registrar la recepción y el pago efectivo con el flujo habitual de compras. Confirmar la compra conserva el costo registrado en la venta original. Si se registra una compra habitual del mismo producto, conservarla separada de la compra provisional. Confirmar la provisional solo si corresponde a otra compra real. El MVP no lleva cuentas por pagar.
 - FR-010: Registrar envío como gasto separado, vinculado opcionalmente con una compra. Envío gratis equivale a cero.
 - FR-011: Registrar otros gastos con nombre e importe, sin categorías. Conservar la fecha de pago para los reportes.
 - FR-012: Mantener compra y gasto como conceptos distintos para no duplicar el envío.
@@ -119,7 +119,7 @@ Ejemplos en MXN:
 
 - Una venta de $500 con $200 pagados pasa a un total de $600 en abonos. Se registra un ajuste de +$100 y quedan $400 por cobrar. Si después se reduce el total a $550, se registra un ajuste de −$50 y quedan $350 por cobrar. Los cobros siguen sumando $200.
 - Una venta con $200 efectivamente cobrados rechaza un ajuste a $150. Si el abono registrado de $200 fue un error y se corrige a $100 de forma auditable, se puede aplicar el total de $150 y quedan $50 pendientes. Si una venta liquidada de $500 sube a $600, quedan $100 pendientes y se solicita otra fecha de cobro.
-- Se venden dos unidades a $150 cada una. Hay una unidad en inventario con costo de $90. Para la unidad faltante se crea una compra «Por confirmar» con costo provisional de $150. El costo estimado de las dos unidades es $240 y la ganancia bruta estimada es $60. Si se confirma la compra provisional con un costo de $120, el costo de la venta sigue siendo $240.
+- Se venden dos unidades a $150 cada una. Hay una unidad en inventario con costo de $90. Para la unidad faltante se crea una compra «Por confirmar» con costo provisional de $150. El costo estimado de las dos unidades es $240 y la ganancia bruta estimada es $60. Si se confirma la compra provisional con un costo de $120, el costo de la venta sigue siendo $240. Si primero se registra una compra habitual de una unidad por $110, esa entrada deja el inventario en cero y registra $110 de gasto. La provisional sigue «Por confirmar» y solo se confirma si se realiza otra compra.
 - Una venta registrada el 10 de noviembre pasa de $500 a $600 por un ajuste en diciembre. Al consultar noviembre, la venta aporta $600 a ventas del periodo. Si el registro más antiguo es una compra del 3 de noviembre, se sugiere el 3 de noviembre como inicio.
 - Se compran dos unidades a $80 y después dos a $100. Al vender tres, el costo FIFO es $260 y queda una unidad de $100.
 - En un periodo con $600 en ventas, $200 cobrados, $260 de costo de productos vendidos, $360 de compras pagadas, $30 de envío y $20 de otros gastos, los gastos suman $410, la ganancia bruta estimada es $340 y la ganancia después de gastos es −$70. Si la venta tiene $400 pendientes y otra venta anterior tiene $50 pendientes, por cobrar es $450. La ganancia después de gastos usa el total de gastos definido arriba, incluidas las compras pagadas.
@@ -127,7 +127,7 @@ Ejemplos en MXN:
 ## Criterios de aceptación
 
 1. Se pueden registrar productos de distintas presentaciones con nombres diferentes. Se rechaza un nombre duplicado aunque solo cambien las mayúsculas y se puede omitir el inventario inicial. Si se capturan unidades de apertura, se exige su costo unitario.
-2. Vender más unidades que la existencia guarda la operación, advierte y registra el faltante. Con saldo negativo muestra 0 disponibles y la cantidad faltante. Crea una compra «Por confirmar» para las unidades faltantes con el costo provisional del ejemplo. La pantalla de compras la identifica como «Por confirmar» y permite confirmar o modificar su costo. La recepción y el pago se registran como en una compra habitual. Confirmarla conserva el costo original de la venta.
+2. Vender más unidades que la existencia guarda la operación, advierte y registra el faltante. Con saldo negativo muestra 0 disponibles y la cantidad faltante. Crea una compra «Por confirmar» para las unidades faltantes con el costo provisional del ejemplo. La pantalla de compras la identifica como «Por confirmar» y permite confirmar o modificar su costo. La recepción y el pago se registran como en una compra habitual. Una compra habitual del mismo producto se guarda por separado y la provisional sigue «Por confirmar» hasta que corresponda a otra compra real. Confirmarla conserva el costo original de la venta.
 3. Compra registra costo unitario y se considera pagada; envío no se suma al producto.
 4. Envío aparece separado. Se puede registrar un gasto con nombre e importe, y un cliente con nombre y sin teléfono.
 5. Cambiar el precio de una venta no cambia los valores predeterminados del producto.

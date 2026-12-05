@@ -29,4 +29,4 @@ El repositorio es público. No incluir datos reales de clientes, ventas, respald
 
 ## Estado
 
-SPEC-001 sigue en borrador. Las reglas confirmadas del MVP y las preguntas de diseño pendientes se detallan en la especificación.
+SPEC-001, el diseño SQLite y el plan técnico están aprobados. La implementación del MVP está pendiente.

@@ -1,10 +1,10 @@
 # Plan técnico inicial
 
-Estado: borrador; incorpora las decisiones confirmadas hasta D-036.
+Estado · Aprobado el 4 de diciembre de 2026 en T-003. Incorpora las decisiones confirmadas hasta D-037.
 
 Aplicar las [reglas técnicas](../../docs/technical-rules.md). Al preparar el entorno, registrar versiones compatibles, comandos de instalación y validación, dependencias bloqueadas y alcance de cobertura en T-014.
 
-## Direcciones técnicas candidatas
+## Direcciones técnicas
 
 - Flet para Android/iOS, con Python.
 - Separación entre UI, lógica de negocio y acceso a datos SQLite.
@@ -15,11 +15,11 @@ Aplicar las [reglas técnicas](../../docs/technical-rules.md). Al preparar el en
 - No versionar bases de datos, archivos exportados ni datos reales.
 - Diseñar el dominio local con posibilidad de sumar una API en etapa posterior, sin incluir servidor en el MVP.
 
-## Secuencia propuesta
+## Secuencia aprobada
 
 1. Revisar SPEC-001 y vincular las preguntas pendientes con las tareas que dependen de ellas.
-2. Verificar la versión de Flet y la ruta de empaquetado para Android/iOS.
-3. Diseñar el esquema local para FIFO, faltantes y ajustes auditables con las reglas aprobadas.
+2. Validar el empaquetado en Android (T-001A) e iOS (T-001B). Las dos pruebas de empaquetado en emulador y simulador están registradas abajo.
+3. Diseño de SQLite aprobado en T-002 con la regla confirmada para compras habituales y provisionales. [Modelo de datos](data-model.md)
 4. Crear estructura de app, entorno y migraciones.
 5. Implementar productos genéricos, clientes e inventario de apertura opcional con costo unitario requerido y visualización de faltantes.
 6. Implementar compras pagadas por lote y gastos con nombre e importe, con envío separado.
@@ -30,6 +30,23 @@ Aplicar las [reglas técnicas](../../docs/technical-rules.md). Al preparar el en
 11. Implementar reportes en Excel con resumen y detalle aprobados, respaldo y restauración. Generar el respaldo en SQLite y verificar la recuperación de datos e historiales.
 12. Verificar flujo de trabajo en Android e iOS.
 
+## Validación de empaquetado · T-001
+
+Comprobación del 4 de diciembre de 2026 en Windows x64. En un entorno virtual temporal, Python 3.12.7 instaló Flet y su CLI 1.1.4. `pip check` pasó, la CLI indicó Flutter 3.47.9 y una consulta en memoria devolvió SQLite 3.45.3. Esto verifica el entorno Windows. El Python incluido en cada paquete móvil se comprueba al ejecutarlo en su destino.
+
+La prueba usa una app mínima Flet con `main.py` y `requirements.txt` con `flet==1.1.4`. La pantalla muestra la versión de SQLite y un contador de aperturas. El contador inserta una fila por inicio en una base dentro de `FLET_APP_STORAGE_DATA`. En Windows se ejecutó dos veces la lógica de inicio contra el mismo archivo y se comprobaron los valores 1 y 2. La comprobación móvil instala la app, la abre sin conexión, detiene el proceso y comprueba que el contador sigue aumentando al reabrir. La selección definitiva de versiones para el repo corresponde a T-014.
+
+| Destino | Ruta de validación |
+| --- | --- |
+| Android | En Windows, ejecutar `flet build apk` con el entorno de prueba. La prueba usó JDK 17, Android SDK 36 y Python 3.12 como versión empaquetada (`--python-version 3.12`). En PowerShell, la ejecución de prueba usó `$env:PYTHONUTF8 = "1"` y `$env:PYTHONIOENCODING = "utf-8"` para evitar un error de consola con CP1252, y `$env:FLUTTER_WINDOWS = "false"` para desactivar los plugins de escritorio durante la compilación de Android. Instalar el APK en emulador o dispositivo y ejecutar la comprobación sin red. Usar `flet build aab` si se valida la entrega a Google Play. [Guía de Android](https://flet.dev/docs/publish/android/) |
+| iOS | En macOS con Xcode y CocoaPods, ejecutar `flet build ios-simulator` para la prueba sin firma. La generación de IPA firmada para dispositivo requiere configurar el identificador, el certificado y el perfil. [Guía de iOS](https://flet.dev/docs/publish/ios/) |
+
+**T-001A · Android verificado.** `flet build apk` terminó con código 0 y produjo `alessa_t001.apk`. ADB instaló el APK en un emulador Android 15 (API 35, x86_64). Con modo avión activo y sin red predeterminada, ambas aperturas en frío mostraron SQLite 3.45.3. El contador persistió y pasó de 1 a 2 tras detener el proceso. SHA-256 del APK: `d44833028db24a28d70e4f5c6e3ebc22f08459a99b29afe5134744bfaeccfb0c`.
+
+**T-001B · iOS verificado en simulador.** GitHub Actions ejecutó `flet build ios-simulator --yes --python-version 3.12` con Flet 1.1.4 en `macos-26` y Xcode 26.6. El runner instaló la app sin firma en un iPhone 17 Pro simulado y comprobó en SQLite los valores 1 y 2 tras detener y volver a lanzar la app. La prueba impidió conexiones externas desde Python y permitió la comunicación local. La desconexión completa del equipo de prueba y el flujo completo del MVP quedan para T-013. [Ejecución exitosa](https://github.com/joseantoniogahez/alessa-app/actions/runs/47451715589)
+
+El primer intento, con Xcode 16.4, falló al compilar `device_info_plus` 13.3.0 porque el SDK no reconocía `isiOSAppOnVision`. El cambio a Xcode 26.6 resolvió el fallo observado. [Primer intento](https://github.com/joseantoniogahez/alessa-app/actions/runs/47450971073) · [Código de la prueba](https://github.com/joseantoniogahez/alessa-app/tree/verify/t001b-ios/verification/t001b)
+
 ## Respaldo y restauración
 
 Estado · Aprobado.
@@ -38,6 +55,11 @@ Estado · Aprobado.
 - Restaurar desde un archivo elegido por la vendedora. Verificar en una copia temporal que sea una base de Alessa, que su esquema sea compatible y que pasen las comprobaciones de integridad y claves foráneas. Aplicar las migraciones necesarias a esa copia. [Comprobaciones de SQLite](https://www.sqlite.org/pragma.html#pragma_integrity_check)
 - Pedir confirmación antes de reemplazar los datos locales, conservar una copia previa y mantener la base actual si la restauración falla. El flujo funciona sin conexión.
 
-## Pendientes de diseño
+## Verificación de persistencia · T-002
 
-Resolver en las tareas correspondientes las [decisiones pendientes del modelo](data-model.md#decisiones-pendientes-de-modelo).
+Una prueba aislada en SQLite 3.45.3 confirmó que las claves foráneas rechazan vencimientos huérfanos, un índice parcial único rechaza un segundo vencimiento vigente y un rollback revierte la escritura y el cambio de versión al reabrir. Otra prueba aislada verificó que dos compras independientes suman $230 y dejan una unidad disponible tras cubrir un faltante. También comprobó que la última corrección es el único abono efectivo y que el valor original sigue disponible. Ambas pruebas usaron tablas mínimas ficticias. Las verificaciones del esquema completo quedan para la implementación.
+
+- Usar una base temporal para comprobar claves foráneas por conexión, restricciones de unicidad, rollback de ventas y ajustes, y reapertura de la base.
+- Probar reintentos con la misma clave de operación y dos conexiones que intenten consumir el mismo lote o registrar un pago sobre el mismo saldo.
+- Al incorporar la segunda versión de esquema, migrar una base de la versión anterior con ventas, compras y abonos ficticios. Comprobar la conservación de historiales y el rollback ante error. Ejercitar la restauración con una copia válida e incompatible según T-012.
+- Reproducir los [casos del modelo](data-model.md#casos-verificables) cuando se implementen los flujos correspondientes.
