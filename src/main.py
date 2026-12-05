@@ -4,6 +4,8 @@ from pathlib import Path
 
 import flet as ft
 
+from alessa.backup_view import BackupView
+from alessa.backups import Backups
 from alessa.catalog import Catalog
 from alessa.catalog_view import CatalogView
 from alessa.purchases import Purchases
@@ -32,6 +34,7 @@ async def main(page: ft.Page) -> None:
         purchases = Purchases(path)
         sales = Sales(path)
         statistics = Statistics(path)
+        backups = Backups(path)
     except (OSError, sqlite3.Error, ValueError) as error:
         message = (
             str(error)
@@ -44,12 +47,15 @@ async def main(page: ft.Page) -> None:
 
     view = CatalogView(page, body, catalog)
     purchases_view = PurchasesView(view, purchases)
+    picker = ft.FilePicker()
+    page.services.append(picker)
 
     def show_home() -> None:
         sales_view.show_receivables()
 
-    statistics_view = StatisticsView(view, statistics, show_home)
-    sales_view = SalesView(view, sales, statistics_view.show)
+    statistics_view = StatisticsView(view, statistics, picker, show_home)
+    backup_view = BackupView(view, backups, picker, show_home)
+    sales_view = SalesView(view, sales, statistics_view.show, backup_view.show)
 
     async def navigate(_event: ft.Event[ft.NavigationBar]) -> None:
         screens[navigation.selected_index]()

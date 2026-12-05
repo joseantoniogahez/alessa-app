@@ -151,10 +151,13 @@ class SaleLinesForm:
 
 
 class SalesView:
-    def __init__(self, screen: CatalogView, sales: Sales, show_statistics: Callable[[], None]) -> None:
+    def __init__(
+        self, screen: CatalogView, sales: Sales, show_statistics: Callable[[], None], show_backups: Callable[[], None]
+    ) -> None:
         self.screen = screen
         self.sales = sales
         self.show_statistics = show_statistics
+        self.show_backups = show_backups
         self.detail = SaleDetailView(screen, sales, self.show_sales)
         self.receivable_detail = SaleDetailView(screen, sales, self.show_receivables, back_label="Volver a cobros")
 
@@ -165,11 +168,15 @@ class SalesView:
         async def open_statistics(_event: ft.Event) -> None:
             self.show_statistics()
 
+        async def open_backups(_event: ft.Event) -> None:
+            self.show_backups()
+
         rows: list[ft.Control] = [
             ft.Row(
                 [
                     ft.FilledButton("Ventas", icon=ft.Icons.POINT_OF_SALE, on_click=self.open_sales),
                     ft.TextButton("Estadísticas", icon=ft.Icons.BAR_CHART, on_click=open_statistics),
+                    ft.TextButton("Respaldos", icon=ft.Icons.SAVE_OUTLINED, on_click=open_backups),
                 ],
                 wrap=True,
             )

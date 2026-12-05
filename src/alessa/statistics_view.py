@@ -1,19 +1,26 @@
 import sqlite3
+from asyncio import to_thread
 from collections.abc import Callable, Coroutine
+from pathlib import Path
 
 import flet as ft
 
 from alessa.catalog_view import CatalogView
 from alessa.domain.finance.statistics import Indicator, Period, ReportLine, StatisticsReport
+from alessa.downloads import save_download
+from alessa.excel import export_workbook
 from alessa.purchases_view import date_field, read_date
 from alessa.sale_detail_view import money
 from alessa.statistics import Statistics
 
 
 class StatisticsView:
-    def __init__(self, screen: CatalogView, statistics: Statistics, go_home: Callable[[], None]) -> None:
+    def __init__(
+        self, screen: CatalogView, statistics: Statistics, picker: ft.FilePicker, go_home: Callable[[], None]
+    ) -> None:
         self.screen = screen
         self.statistics = statistics
+        self.picker = picker
         self.go_home = go_home
 
     def show(self) -> None:
@@ -39,7 +46,8 @@ class StatisticsView:
     def _summary(self, report: StatisticsReport) -> None:
         start = date_field("Fecha inicial", report.period.start)
         end = date_field("Fecha final", report.period.end)
-        status = ft.Text(color=ft.Colors.ERROR)
+        status = ft.Text()
+        export = ft.TextButton("Exportar periodo a Excel", icon=ft.Icons.DOWNLOAD)
 
         async def apply(_event: ft.Event) -> None:
             try:
@@ -53,6 +61,26 @@ class StatisticsView:
                 return
             self.screen.page.update()
 
+        async def download(_event: ft.Event) -> None:
+            if export.disabled:
+                return
+            export.disabled = True
+            status.value = "Preparando reporte…"
+            self.screen.page.update()
+            try:
+                data = await to_thread(export_workbook, report)
+                filename = f"alessa-estadisticas-{report.period.start}-{report.period.end}.xlsx"
+                saved = await save_download(self.picker, filename, data)
+                status.value = f"Reporte guardado · {Path(saved).name}" if saved else ""
+            except ValueError as error:
+                status.value = str(error)
+            except (OSError, ft.FletException, RuntimeError):
+                status.value = "No se pudo exportar el reporte. Revisa la ubicación e inténtalo de nuevo."
+            finally:
+                export.disabled = False
+                self.screen.page.update()
+
+        export.on_click = download
         tiles = [
             ft.ListTile(
                 title=ft.Text(indicator.label),
@@ -68,8 +96,9 @@ class StatisticsView:
             start,
             end,
             ft.FilledButton("Consultar periodo", on_click=apply),
-            ft.Semantics(live_region=True, content=status),
             ft.Text(f"Periodo del {report.period.start:%d/%m/%Y} al {report.period.end:%d/%m/%Y}"),
+            export,
+            ft.Semantics(live_region=True, content=status),
             *tiles,
         )
 

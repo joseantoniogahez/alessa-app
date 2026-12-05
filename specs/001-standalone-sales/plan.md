@@ -149,6 +149,16 @@ Pytest reprodujo el ejemplo del periodo con ventas de $600, cobros de $200, $450
 
 En la app de escritorio de Windows se abrió Estadísticas, se visualizó el periodo sugerido y se consultó el detalle del cobro de $200. Mediante eventos de Flet se verificaron el desglose de envío, la marca de costo provisional, el rechazo de fechas invertidas y el recálculo al seleccionar un solo día. La validación en Android e iOS corresponde a T-013.
 
+## Excel y respaldos · T-012
+
+La exportación usa los datos del periodo mostrado en Estadísticas. **Resumen** incluye las fechas y los siete indicadores con su cálculo. **Detalle** incluye fecha, tipo, referencia, descripción e importes. Al filtrar por indicador, la suma de su importe aplicado corresponde al total de Resumen. El desglose identifica el envío y los costos provisionales. Los importes que superan la precisión numérica de Excel se guardan como texto decimal exacto. La dependencia de ejecución XlsxWriter 3.3.5 se fija en `uv.lock` y se distribuye como un paquete Python sin extensiones nativas. [Distribución de XlsxWriter](https://pypi.org/project/xlsxwriter/3.3.5/#files)
+
+En Inicio → Respaldos se puede guardar una copia, elegir un archivo para restaurar y descargar la copia anterior. El selector móvil recibe el contenido del archivo. En escritorio se elige la carpeta y se conserva cualquier archivo con el mismo nombre mediante un sufijo en la nueva descarga. La validación y la copia SQLite se ejecutan fuera del hilo de interfaz. [Selector de archivos de Flet](https://flet.dev/docs/services/filepicker/)
+
+En Windows se abrió el archivo generado en Microsoft Excel y se comprobaron las dos hojas y los importes de $500 en ventas y $200 cobrados. En la app de escritorio se eligió un respaldo desde el selector nativo, se confirmó el reemplazo y se reabrieron la base restaurada y la copia anterior. Mediante eventos de Flet se comprobó también que cancelar conserva los datos. Pytest verificó el cuadre de cada indicador con su detalle, la omisión del teléfono, la migración de una copia v1, la recuperación de historiales, el rechazo de archivos incompatibles y la conservación de la base ante un bloqueo de escritura.
+
+La preparación de dependencias para Android incluyó XlsxWriter en las tres arquitecturas. El intento de empaquetado en Windows quedó sin APK. La compilación y la ejecución de estos flujos en Android e iOS quedan para T-013.
+
 ## Verificación de persistencia · T-002
 
 Una prueba aislada en SQLite 3.45.3 confirmó que las claves foráneas rechazan vencimientos huérfanos, un índice parcial único rechaza un segundo vencimiento vigente y un rollback revierte la escritura y el cambio de versión al reabrir. Otra prueba aislada verificó que dos compras independientes suman $230 y dejan una unidad disponible tras cubrir un faltante. También comprobó que la última corrección es el único abono efectivo y que el valor original sigue disponible. Ambas pruebas usaron tablas mínimas ficticias. Las verificaciones del esquema completo quedan para la implementación.

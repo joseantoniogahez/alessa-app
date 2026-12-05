@@ -48,6 +48,7 @@ Las tablas usan identificadores UUID en texto. Los importes en MXN se guardan co
 - La migración v3 añade ventas, partidas, asignaciones de costo, pagos iniciales y vencimientos. Vincula las compras provisionales y los movimientos con la venta que los originó. Cada asignación guarda su costo unitario en centavos, incluso cuando se confirma o corrige la partida provisional. Los vencimientos vigentes corresponden a ventas con saldo.
 - La migración v4 añade correcciones de pagos, la vista de abonos efectivos y ajustes de venta. Los pagos y vencimientos de v3 siguen vigentes al abrir la base migrada.
 - Para abrir un respaldo, comprobar el identificador, rechazar versiones futuras o incompatibles y aplicar en una copia temporal las migraciones disponibles. Ejecutar `integrity_check` y `foreign_key_check` antes de activar la copia. Si falla algún paso, conservar la base actual. El [plan de respaldo](plan.md#respaldo-y-restauración) describe el flujo aprobado.
+- La restauración compara los objetos del esquema con los creados por las migraciones de la versión declarada. Antes del reemplazo guarda `alessa-restauracion-previa.sqlite3` en almacenamiento privado. Usa una transacción de la API de respaldo de SQLite para copiar la base validada sobre la activa.
 
 ## Casos verificables
 
