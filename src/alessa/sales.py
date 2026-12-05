@@ -34,6 +34,15 @@ class CollectionDate:
 
 
 @dataclass(frozen=True, slots=True)
+class Receivable:
+    sale_id: str
+    customer: str
+    mode: SaleMode
+    outstanding_minor: int
+    target: CollectionDate
+
+
+@dataclass(frozen=True, slots=True)
 class ScheduleEntry:
     target: CollectionDate
     created_at: datetime
@@ -187,6 +196,33 @@ class Sales:
                     for item in adjustments
                 ),
             )
+
+    def receivables(self) -> list[Receivable]:
+        with closing(connect(self._path)) as connection:
+            rows = connection.execute(
+                """
+                WITH scheduled AS (
+                    SELECT s.id, c.name AS customer, s.mode, s.sold_on, r.due_on, r.expected_minor,
+                           s.total_minor - (SELECT COALESCE(SUM(amount_minor), 0)
+                                            FROM effective_payment WHERE sale_id = s.id) AS outstanding_minor
+                    FROM receivable_schedule AS r
+                    JOIN sale AS s ON s.id = r.sale_id
+                    JOIN customer AS c ON c.id = s.customer_id
+                    WHERE r.superseded_at IS NULL
+                )
+                SELECT * FROM scheduled WHERE outstanding_minor > 0 ORDER BY due_on, sold_on, id
+                """
+            )
+            return [
+                Receivable(
+                    row["id"],
+                    row["customer"],
+                    row["mode"],
+                    row["outstanding_minor"],
+                    CollectionDate(date.fromisoformat(row["due_on"]), row["expected_minor"]),
+                )
+                for row in rows
+            ]
 
     def add_payment(
         self, key: str, sale_id: str, amount_minor: int, received_on: date, target: CollectionDate | None = None

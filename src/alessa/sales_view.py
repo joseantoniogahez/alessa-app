@@ -1,5 +1,4 @@
 from collections import Counter
-from collections.abc import Callable
 from datetime import date
 from uuid import uuid4
 
@@ -10,7 +9,7 @@ from alessa.domain.catalog import Product, parse_amount
 from alessa.domain.finance.money import from_minor_units
 from alessa.domain.sales import SaleDraft, SaleLine, SaleMode, sale_total
 from alessa.purchases_view import date_field, read_date
-from alessa.sale_detail_view import SaleDetailView
+from alessa.sale_detail_view import SaleDetailView, mode_name, money
 from alessa.sales import RecordedSale, Sales
 
 
@@ -151,18 +150,45 @@ class SaleLinesForm:
 
 
 class SalesView:
-    def __init__(self, screen: CatalogView, sales: Sales, show_home: Callable[[], None]) -> None:
+    def __init__(self, screen: CatalogView, sales: Sales) -> None:
         self.screen = screen
         self.sales = sales
-        self.show_home = show_home
         self.detail = SaleDetailView(screen, sales, self.show_sales)
+        self.receivable_detail = SaleDetailView(screen, sales, self.show_receivables, back_label="Volver a cobros")
+
+    def show_receivables(self) -> None:
+        today = self.sales.today()
+        receivables = self.sales.receivables()
+        rows: list[ft.Control] = [ft.FilledButton("Ventas", icon=ft.Icons.POINT_OF_SALE, on_click=self.open_sales)]
+        for receivable in receivables:
+            target = receivable.target
+            mode = mode_name(receivable.mode)
+            due = f"Fecha esperada {target.due_on:%d/%m/%Y}"
+            if target.due_on < today:
+                due += " · Vencido"
+            elif target.due_on == today:
+                due += " · Vence hoy"
+            subtitle = f"{mode} · Saldo {money(receivable.outstanding_minor)}\n{due}"
+            if target.expected_minor is not None:
+                subtitle += f"\nImporte esperado {money(target.expected_minor)}"
+            rows.append(
+                ft.ListTile(
+                    title=ft.Text(receivable.customer),
+                    subtitle=ft.Text(subtitle),
+                    trailing=ft.Icon(ft.Icons.CHEVRON_RIGHT),
+                    on_click=self.receivable_detail.open_sale(receivable.sale_id),
+                )
+            )
+        if not receivables:
+            rows.append(ft.Text("No hay cobros pendientes."))
+        self.screen.show("Próximos cobros", *rows)
 
     async def open_sales(self, _event: ft.Event) -> None:
         self.show_sales()
 
     def show_sales(self, recorded: RecordedSale | None = None) -> None:
         async def home(_event: ft.Event) -> None:
-            self.show_home()
+            self.show_receivables()
 
         rows: list[ft.Control] = [
             ft.Row(

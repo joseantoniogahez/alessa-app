@@ -73,7 +73,7 @@ uv run --locked flet --version
 | Momento | Verificaciones |
 | --- | --- |
 | Commit | Ruff lint y formato en archivos Python. Detección de secretos en archivos de texto. |
-| Push | mypy en archivos Python, Bandit en `src/`, auditoría del entorno local sincronizado con el bloqueo y pytest con cobertura cuando cambian archivos Python en `src/` o `tests/`, el script de cobertura o `pyproject.toml`. La auditoría consulta el servicio de avisos por red. |
+| Push | mypy en `src/` y `tests/` cuando cambian archivos Python, Bandit en `src/`, auditoría del entorno local sincronizado con el bloqueo y pytest con cobertura cuando cambian archivos Python en `src/` o `tests/`, el script de cobertura o `pyproject.toml`. La auditoría consulta el servicio de avisos por red. |
 
 Para ejecutar los hooks manualmente desde la raíz:
 
@@ -134,6 +134,12 @@ Pytest comprobó que cambiar a abonos una venta de $500 con $200 cobrados deja $
 En la app de escritorio de Windows se abrió el detalle desde Inicio → Ventas y se liquidó una venta de $500 con un segundo pago de $300. Al reabrir la base temporal se comprobaron los dos pagos y el cierre del vencimiento. Mediante eventos de Flet se registró un pago parcial, se reprogramó el cobro, se corrigió el importe y la fecha del pago, se bloqueó un ajuste por debajo de lo cobrado y se guardó un ajuste que reabrió el saldo. La cartera de Inicio corresponde a T-010 y la validación en Android e iOS a T-013.
 
 La revisión comprobó que una reprogramación sin cambios conserva el historial y que al cambiar un pago parcial a liquidación se puede guardar aunque haya quedado una fecha incompleta en el formulario.
+
+## Cartera en Inicio · T-010
+
+Inicio lista los cobros de contado y en abonos con saldo pendiente. Ordena por fecha esperada ascendente y, cuando coinciden fechas, por fecha de venta e identificador. Muestra cliente, modalidad, saldo y el importe esperado de los cobros que lo tienen registrado. Señala los cobros vencidos y los que vencen hoy con la fecha de negocio de Ciudad de México. Al abrir un cobro, el detalle distingue la fecha esperada de las fechas en que se recibieron pagos. Al volver a Inicio se consultan de nuevo los vencimientos vigentes y los abonos efectivos.
+
+Pytest comprobó el orden de los cobros vencidos, de hoy y futuros, la exclusión de ventas liquidadas, la reprogramación, una corrección que recalculó el saldo y el regreso a cartera al reabrir una venta. En la app de Windows se verificó que el cobro vencido aparece antes de uno futuro, que la lista muestra el importe esperado y que se puede abrir el detalle y volver a cobros. Mediante eventos de Flet también se verificó el estado vacío y la actualización de la lista después de liquidar una venta. La validación en Android e iOS corresponde a T-013.
 
 ## Verificación de persistencia · T-002
 

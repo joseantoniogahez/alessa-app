@@ -44,10 +44,13 @@ class NextCollectionFields:
 
 
 class SaleDetailView:
-    def __init__(self, screen: CatalogView, sales: Sales, show_sales: Callable[[], None]) -> None:
+    def __init__(
+        self, screen: CatalogView, sales: Sales, go_back: Callable[[], None], *, back_label: str = "Volver a ventas"
+    ) -> None:
         self.screen = screen
         self.sales = sales
-        self.show_sales = show_sales
+        self.go_back = go_back
+        self.back_label = back_label
 
     def open_sale(self, sale_id: str) -> Callable[[ft.Event], Coroutine[None, None, None]]:
         async def open_detail(_event: ft.Event) -> None:
@@ -60,7 +63,7 @@ class SaleDetailView:
         balance = sale.balance
 
         async def back(_event: ft.Event) -> None:
-            self.show_sales()
+            self.go_back()
 
         async def payment(_event: ft.Event) -> None:
             self.payment_form(sale)
@@ -78,7 +81,7 @@ class SaleDetailView:
                 ft.TextButton("Reprogramar cobro", on_click=reschedule),
             ]
         controls: list[ft.Control] = [
-            ft.TextButton("Volver a ventas", on_click=back),
+            ft.TextButton(self.back_label, on_click=back),
             ft.Text(f"{sale.customer} · {sale.sold_on:%d/%m/%Y} · {mode_name(sale.mode)}"),
             ft.Text(f"Total acordado {money(balance.total_minor)} · Cobrado {money(balance.paid_minor)}"),
             ft.Text("Liquidada" if balance.is_settled else f"Saldo pendiente {money(balance.outstanding_minor)}"),

@@ -63,7 +63,7 @@ Estado · Implementación iniciada. Esqueleto Flet comprobado en Windows.
 - [x] T-007 Implementar compras pagadas con lotes y gastos con nombre e importe, con envío separado, e indicador y confirmación de costo en Compras (FR-006, FR-008 a FR-012). [Evidencia](plan.md#compras-y-gastos--t-007)
 - [x] T-008 Implementar ventas de contado y en abonos, precios editables, asignación FIFO, compra provisional por faltantes con costo fijo en la venta y fecha de contado sugerida y editable (FR-003, FR-014 a FR-018, BR-011). [Evidencia](plan.md#registro-de-ventas--t-008)
 - [x] T-009 Implementar pagos, reprogramaciones y ajustes auditables que recalculan el saldo (FR-019 a FR-023). Verificar el rechazo por debajo de lo cobrado, la corrección previa de importe y fecha de abonos y la solicitud de fecha al reabrir saldo. [Evidencia](plan.md#cobros-y-ajustes--t-009)
-- [ ] T-010 Implementar cartera ordenada.
+- [x] T-010 Implementar cartera ordenada por fecha esperada en Inicio (FR-024 a FR-027). [Evidencia](plan.md#cartera-en-inicio--t-010)
 - [ ] T-011 Implementar los siete indicadores con fecha inicial y recálculo histórico. Verificar los ejemplos del periodo (FR-028 a FR-031).
 - [ ] T-012 Implementar reportes XLSX con resumen y detalle, respaldo y restauración (FR-032, FR-034). Verificar apertura del Excel, recuperación de datos e historiales desde SQLite y conservación de los datos actuales si la restauración falla.
 - [ ] T-013 Verificar el flujo completo en Android e iOS, incluida la prueba del MVP con desconexión total.

@@ -41,21 +41,13 @@ async def main(page: ft.Page) -> None:
 
     view = CatalogView(page, body, catalog)
     purchases_view = PurchasesView(view, purchases)
-
-    def show_home() -> None:
-        view.show(
-            "Próximos cobros",
-            ft.FilledButton("Ventas", icon=ft.Icons.POINT_OF_SALE, on_click=sales_view.open_sales),
-            ft.Text("Los cobros pendientes aparecerán aquí."),
-        )
-
-    sales_view = SalesView(view, sales, show_home)
+    sales_view = SalesView(view, sales)
 
     async def navigate(_event: ft.Event[ft.NavigationBar]) -> None:
         screens[navigation.selected_index]()
 
     screens = (
-        show_home,
+        sales_view.show_receivables,
         view.show_products,
         view.show_customers,
         purchases_view.show_purchases,
@@ -73,7 +65,7 @@ async def main(page: ft.Page) -> None:
         on_change=navigate,
     )
     page.navigation_bar = navigation
-    show_home()
+    sales_view.show_receivables()
 
 
 if __name__ == "__main__":
