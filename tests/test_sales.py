@@ -47,7 +47,7 @@ def test_sales_migration_preserves_existing_purchase_and_its_stock(tmp_path: Pat
     assert Purchases(path).purchases()[0].lines[0].details.unit_cost_minor == 11_000
     assert Catalog(path).products()[0].available == 1
     with closing(connect(path)) as connection:
-        assert connection.execute("PRAGMA user_version").fetchone()[0] == 3
+        assert connection.execute("PRAGMA user_version").fetchone()[0] == len(MIGRATIONS)
         assert connection.execute("PRAGMA foreign_key_check").fetchall() == []
 
 

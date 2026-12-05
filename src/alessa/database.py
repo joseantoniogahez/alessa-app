@@ -182,6 +182,44 @@ MIGRATIONS = (
         """,
         "CREATE UNIQUE INDEX receivable_active_sale ON receivable_schedule(sale_id) WHERE superseded_at IS NULL",
     ),
+    (
+        """
+        CREATE TABLE payment_correction (
+            id TEXT PRIMARY KEY NOT NULL,
+            payment_id TEXT NOT NULL REFERENCES payment(id),
+            revision INTEGER NOT NULL CHECK (revision > 0),
+            amount_minor INTEGER NOT NULL CHECK (amount_minor >= 0),
+            received_on TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            UNIQUE (payment_id, revision)
+        ) STRICT
+        """,
+        """
+        CREATE VIEW effective_payment AS
+        SELECT p.id, p.sale_id, p.kind, p.created_at,
+               COALESCE(c.amount_minor, p.amount_minor) AS amount_minor,
+               COALESCE(c.received_on, p.received_on) AS received_on,
+               COALESCE(c.revision, 0) AS revision
+        FROM payment AS p
+        LEFT JOIN payment_correction AS c ON c.payment_id = p.id AND c.revision = (
+            SELECT MAX(revision) FROM payment_correction WHERE payment_id = p.id
+        )
+        """,
+        """
+        CREATE TABLE sale_adjustment (
+            id TEXT PRIMARY KEY NOT NULL,
+            sale_id TEXT NOT NULL REFERENCES sale(id),
+            previous_total_minor INTEGER NOT NULL CHECK (previous_total_minor >= 0),
+            new_total_minor INTEGER NOT NULL CHECK (new_total_minor >= 0),
+            reason TEXT NOT NULL CHECK (length(trim(reason)) > 0),
+            created_at TEXT NOT NULL,
+            previous_mode TEXT NOT NULL CHECK (previous_mode IN ('cash', 'installments')),
+            new_mode TEXT NOT NULL CHECK (new_mode IN ('cash', 'installments'))
+        ) STRICT
+        """,
+        "CREATE INDEX sale_adjustment_sale ON sale_adjustment(sale_id)",
+        "CREATE INDEX receivable_schedule_sale ON receivable_schedule(sale_id)",
+    ),
 )
 
 

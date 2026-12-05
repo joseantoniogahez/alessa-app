@@ -31,9 +31,9 @@ class SaleBalance:
         if type(amount_minor) is not int:
             raise TypeError("Payment must be whole cents")
         if amount_minor <= 0:
-            raise ValueError("Payment must be positive")
+            raise ValueError("El importe del pago debe ser mayor que cero.")
         if amount_minor > self.outstanding_minor:
-            raise ValueError("Payment cannot exceed the outstanding balance")
+            raise ValueError("El importe del pago supera el saldo pendiente.")
         return SaleBalance(self.total_minor, self.paid_minor + amount_minor)
 
     def with_total(self, total_minor: int) -> SaleBalance:

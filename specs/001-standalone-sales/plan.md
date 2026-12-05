@@ -97,7 +97,7 @@ Se abrió y se inspeccionó visualmente la pantalla en Windows con Flet 1.1.4. P
 
 Las conversiones de MXN a centavos aceptan texto decimal y valores `Decimal` exactos. Un valor con fracciones de centavo se rechaza. Las funciones de saldo reciben el total vigente y la suma de los pagos efectivos en centavos. Impiden cobros por encima del saldo y totales inferiores a lo cobrado. Un total de $500 con $200 cobrados deja $300 pendientes. Ajustarlo a $600 deja $400 pendientes y conserva los $200 cobrados.
 
-El dominio distingue la fecha de negocio en America/Mexico_City de los instantes de auditoría en UTC. La fecha sugerida de cobro de contado es la de venta y acepta una fecha editada. Las operaciones de interfaz, persistencia, historial de correcciones y reprogramación se conectarán en T-008 y T-009.
+El dominio distingue la fecha de negocio en America/Mexico_City de los instantes de auditoría en UTC. La fecha sugerida de cobro de contado es la de venta y acepta una fecha editada. T-008 y T-009 conectan las reglas de saldo a Flet y SQLite.
 
 Pasaron 31 casos de pytest y se comprobó 100 % de líneas y ramas en `src/alessa/domain/finance/` con `uv run --locked python scripts/check_coverage.py`.
 
@@ -124,6 +124,16 @@ El caso de uso guarda en una transacción la venta, sus partidas, los movimiento
 En Flet para Windows se registró una venta ficticia de contado de $300 con una unidad en inventario a $90 y otra faltante. Se verificaron el aviso, el vencimiento en la fecha de la venta y la compra «Por confirmar» con costo provisional de $150. Se ejercitó también la captura en abonos mediante los eventos de Flet, con cambio de precio, fecha de próximo abono y navegación a Compras. Los pagos posteriores y los ajustes corresponden a T-009.
 
 La revisión comprobó que el precio editado se conserva al alternar entre contado y abonos, incluso si coincide con el precio predeterminado de la otra modalidad. Con dos ventas concurrentes de un producto con una unidad disponible, solo una recibió el costo del lote y la otra generó una compra provisional.
+
+## Cobros y ajustes · T-009
+
+Desde Ventas se abre el detalle de cada operación con saldo, historial y acciones para registrar o corregir pagos, reprogramar la fecha de cobro y ajustar el total. Un pago parcial exige otra fecha de cobro. Cuando un ajuste o una corrección deja saldo en una venta liquidada, la fecha de cobro se captura para programar ese saldo en la misma operación. Cada corrección agrega una revisión. La fecha y el importe de la última revisión alimentan la vista de abonos efectivos.
+
+Pytest comprobó que cambiar a abonos una venta de $500 con $200 cobrados deja $400 pendientes cuando el nuevo total es $600. Corrigió un pago de $200 del 30 de noviembre a $100 del 1 de diciembre, y comprobó que un nuevo total de $150 solo se acepta después de la corrección. También verificó el cierre y la reapertura del saldo, la migración v3 a v4, la reapertura de la base, la reversión ante un error de vencimiento y la validación de dos pagos concurrentes sobre el mismo saldo.
+
+En la app de escritorio de Windows se abrió el detalle desde Inicio → Ventas y se liquidó una venta de $500 con un segundo pago de $300. Al reabrir la base temporal se comprobaron los dos pagos y el cierre del vencimiento. Mediante eventos de Flet se registró un pago parcial, se reprogramó el cobro, se corrigió el importe y la fecha del pago, se bloqueó un ajuste por debajo de lo cobrado y se guardó un ajuste que reabrió el saldo. La cartera de Inicio corresponde a T-010 y la validación en Android e iOS a T-013.
+
+La revisión comprobó que una reprogramación sin cambios conserva el historial y que al cambiar un pago parcial a liquidación se puede guardar aunque haya quedado una fecha incompleta en el formulario.
 
 ## Verificación de persistencia · T-002
 

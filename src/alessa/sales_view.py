@@ -10,6 +10,7 @@ from alessa.domain.catalog import Product, parse_amount
 from alessa.domain.finance.money import from_minor_units
 from alessa.domain.sales import SaleDraft, SaleLine, SaleMode, sale_total
 from alessa.purchases_view import date_field, read_date
+from alessa.sale_detail_view import SaleDetailView
 from alessa.sales import RecordedSale, Sales
 
 
@@ -154,6 +155,7 @@ class SalesView:
         self.screen = screen
         self.sales = sales
         self.show_home = show_home
+        self.detail = SaleDetailView(screen, sales, self.show_sales)
 
     async def open_sales(self, _event: ft.Event) -> None:
         self.show_sales()
@@ -181,7 +183,14 @@ class SalesView:
             detail = f"{sale.sold_on:%d/%m/%Y} · ${from_minor_units(sale.total_minor)}"
             if sale.shortages:
                 detail += f"\n{shortage_message(sale.shortages)}"
-            rows.append(ft.ListTile(title=ft.Text(sale.customer), subtitle=ft.Text(detail)))
+            rows.append(
+                ft.ListTile(
+                    title=ft.Text(sale.customer),
+                    subtitle=ft.Text(detail),
+                    trailing=ft.Icon(ft.Icons.CHEVRON_RIGHT),
+                    on_click=self.detail.open_sale(sale.id),
+                )
+            )
         if not sales:
             rows.append(ft.Text("Aún no hay ventas."))
         self.screen.show("Ventas", *rows)

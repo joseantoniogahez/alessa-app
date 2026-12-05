@@ -18,3 +18,16 @@ def initial_due_date(balance: SaleBalance, mode: str, sold_on: date, selected_on
     if selected_on is None:
         raise ValueError("Indica la fecha del próximo abono.")
     return selected_on
+
+
+def corrected_balance(balance: SaleBalance, previous_minor: int, corrected_minor: int, *, initial: bool) -> SaleBalance:
+    other_payments = SaleBalance(balance.total_minor, balance.paid_minor - previous_minor)
+    if corrected_minor == 0 and initial:
+        return other_payments
+    return other_payments.with_payment(corrected_minor)
+
+
+def adjusted_balance(balance: SaleBalance, total_minor: int) -> SaleBalance:
+    if total_minor < balance.paid_minor:
+        raise ValueError("El nuevo total es menor que lo cobrado. Si un abono está mal registrado, corrígelo primero.")
+    return balance.with_total(total_minor)
