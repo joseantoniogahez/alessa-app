@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   simulator:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 45
     env:
       PYTHONUTF8: "1"
@@ -18,6 +18,7 @@ jobs:
       - name: Build unsigned simulator app
         working-directory: verification/t001b
         run: |
+          xcodebuild -version
           python -m venv "$RUNNER_TEMP/t001b-venv"
           "$RUNNER_TEMP/t001b-venv/bin/python" -m pip install 'flet[cli]==1.1.4'
           "$RUNNER_TEMP/t001b-venv/bin/flet" build ios-simulator --yes --python-version 3.12 --project alessa_t001b
