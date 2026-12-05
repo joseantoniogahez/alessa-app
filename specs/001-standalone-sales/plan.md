@@ -93,6 +93,14 @@ Desde la raíz, ejecutar `uv sync --locked` y luego `uv run --locked flet run sr
 
 Se abrió y se inspeccionó visualmente la pantalla en Windows con Flet 1.1.4. Pasaron Ruff, mypy, Bandit y la auditoría de dependencias. La detección del encabezado mediante Windows UI Automation no se pudo confirmar. La verificación móvil del MVP queda en T-013.
 
+## Dominio base · T-005
+
+Las conversiones de MXN a centavos aceptan texto decimal y valores `Decimal` exactos. Un valor con fracciones de centavo se rechaza. Las funciones de saldo reciben el total vigente y la suma de los pagos efectivos en centavos. Impiden cobros por encima del saldo y totales inferiores a lo cobrado. Un total de $500 con $200 cobrados deja $300 pendientes. Ajustarlo a $600 deja $400 pendientes y conserva los $200 cobrados.
+
+El dominio distingue la fecha de negocio en America/Mexico_City de los instantes de auditoría en UTC. La fecha sugerida de cobro de contado es la de venta y acepta una fecha editada. Las operaciones de interfaz, persistencia, historial de correcciones y reprogramación se conectarán en T-008 y T-009.
+
+Pasaron 31 casos de pytest y se comprobó 100 % de líneas y ramas en `src/alessa/domain/finance/` con `uv run --locked python scripts/check_coverage.py`.
+
 ## Verificación de persistencia · T-002
 
 Una prueba aislada en SQLite 3.45.3 confirmó que las claves foráneas rechazan vencimientos huérfanos, un índice parcial único rechaza un segundo vencimiento vigente y un rollback revierte la escritura y el cambio de versión al reabrir. Otra prueba aislada verificó que dos compras independientes suman $230 y dejan una unidad disponible tras cubrir un faltante. También comprobó que la última corrección es el único abono efectivo y que el valor original sigue disponible. Ambas pruebas usaron tablas mínimas ficticias. Las verificaciones del esquema completo quedan para la implementación.

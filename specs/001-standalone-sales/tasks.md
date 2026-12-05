@@ -58,7 +58,7 @@ Estado · Implementación iniciada. Esqueleto Flet comprobado en Windows.
 ## Implementación
 
 - [x] T-004 Crear y ejecutar el esqueleto Flet. [Comando y evidencia](plan.md#esqueleto-flet--t-004)
-- [ ] T-005 Implementar dinero, fechas y dominio con pruebas. Ubicar las reglas financieras en `src/alessa/domain/finance/` y verificar su cobertura de líneas y ramas al 100 %.
+- [x] T-005 Implementar dinero, fechas y reglas base de saldo con pruebas (NFR-003, FR-016, FR-019, FR-021 a FR-023 y FR-033). Dominio financiero al 100 % de líneas y ramas. [Evidencia](plan.md#dominio-base--t-005)
 - [ ] T-006 Implementar nombres únicos, teléfono opcional, inventario inicial opcional con costo requerido y visualización de faltantes (FR-001, FR-004, FR-005, FR-007, FR-013).
 - [ ] T-007 Implementar compras pagadas con lotes y gastos con nombre e importe, con envío separado, e indicador y confirmación de costo en Compras (FR-006, FR-008 a FR-012).
 - [ ] T-008 Implementar ventas de contado y en abonos, precios editables, asignación FIFO, compra provisional por faltantes con costo fijo en la venta y fecha de contado sugerida y editable (FR-003, FR-014 a FR-018, BR-011).
