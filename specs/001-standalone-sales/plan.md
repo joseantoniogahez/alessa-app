@@ -101,6 +101,12 @@ El dominio distingue la fecha de negocio en America/Mexico_City de los instantes
 
 Pasaron 31 casos de pytest y se comprobó 100 % de líneas y ramas en `src/alessa/domain/finance/` con `uv run --locked python scripts/check_coverage.py`.
 
+## Catálogo e inventario inicial · T-006
+
+La aplicación abre la base SQLite local desde el almacenamiento persistente de Flet. La primera migración crea productos, clientes, lotes y movimientos, y registra el identificador y la versión de la base. La creación de un producto con inventario inicial guarda el producto, el lote con costo y el movimiento en una sola transacción.
+
+En Windows se abrió la app con una base temporal. Desde Productos se comprobó que el formulario conserva los datos al detectar que falta el costo. Después se guardó un producto ficticio con tres unidades a $80.10 y se consultó el movimiento de apertura. Desde Clientes se registró un cliente ficticio sin teléfono. La reapertura, la unicidad de nombres, el saldo negativo visible y el rollback se comprobaron con pytest. La prueba del faltante partió de un movimiento ficticio en SQLite. El flujo real de venta se incorpora en T-008.
+
 ## Verificación de persistencia · T-002
 
 Una prueba aislada en SQLite 3.45.3 confirmó que las claves foráneas rechazan vencimientos huérfanos, un índice parcial único rechaza un segundo vencimiento vigente y un rollback revierte la escritura y el cambio de versión al reabrir. Otra prueba aislada verificó que dos compras independientes suman $230 y dejan una unidad disponible tras cubrir un faltante. También comprobó que la última corrección es el único abono efectivo y que el valor original sigue disponible. Ambas pruebas usaron tablas mínimas ficticias. Las verificaciones del esquema completo quedan para la implementación.
