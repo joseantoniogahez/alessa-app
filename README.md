@@ -21,7 +21,7 @@ Los precios predeterminados de contado y en abonos se pueden modificar al regist
 
 ## Entorno de desarrollo
 
-Consulta [T-014](specs/001-standalone-sales/plan.md#entorno-reproducible--t-014) para instalar las dependencias bloqueadas y activar los hooks de Git.
+Consulta [T-014](specs/001-standalone-sales/plan.md#entorno-reproducible--t-014) para instalar las dependencias bloqueadas y activar los hooks de Git. Abre la app local con `uv run --locked flet run src/main.py`.
 
 ## Trabajo con GenAI y Codex
 
@@ -33,4 +33,4 @@ El repositorio es público. No incluir datos reales de clientes, ventas, respald
 
 ## Estado
 
-SPEC-001, el diseño SQLite y el plan técnico están aprobados. La implementación del MVP está pendiente.
+SPEC-001, el diseño SQLite y el plan técnico están aprobados. El esqueleto Flet está disponible y las funciones del MVP siguen en implementación.

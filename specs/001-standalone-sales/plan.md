@@ -57,7 +57,7 @@ Estado · Aprobado.
 
 ## Entorno reproducible · T-014
 
-El entorno usa Python 3.12, Flet 1.1.4 y Flutter 3.47.9, la combinación validada en T-001A y T-001B. Se verificó la instalación de desarrollo en Windows con Python 3.12.7 y uv 0.13.13. `pyproject.toml` separa dependencias de ejecución y desarrollo. `uv.lock` fija la resolución de ambas. `tzdata` aporta la zona America/Mexico_City en equipos sin la base de datos de zonas del sistema. La CLI de Flet y el resto de las herramientas quedan en el grupo de desarrollo.
+El entorno usa Python 3.12, Flet 1.1.4 y Flutter 3.47.9, la combinación validada en T-001A y T-001B. Se verificó la instalación de desarrollo en Windows con Python 3.12.7 y uv 0.13.13. `pyproject.toml` separa dependencias de ejecución y desarrollo. `uv.lock` fija la resolución de ambas. `tzdata` aporta la zona America/Mexico_City en equipos sin la base de datos de zonas del sistema. La CLI y el cliente de escritorio de Flet quedan en el grupo de desarrollo. El cliente permite ejecutar la pantalla localmente en Windows desde T-004.
 
 Con Python 3.12 y uv disponibles en el PATH, ejecutar desde la raíz. [Instalación de uv](https://docs.astral.sh/uv/getting-started/installation/)
 
@@ -86,6 +86,12 @@ uv run --locked python scripts/check_coverage.py
 La cobertura reporta líneas y ramas de `src/`. El hook de pre-push exige 100 % para las reglas financieras de `src/alessa/domain/finance/`, donde T-005 ubicará esas reglas. Antes de que existan pruebas o módulos financieros, el comando informa que aún no hay pruebas. Cuando existen, pytest aplica su código de salida habitual, incluido el caso de que no encuentre pruebas.
 
 Comprobado en Windows con dos instalaciones desde el bloqueo, una de desarrollo y otra solo de ejecución. Se verificaron Flet y la zona horaria, Ruff, detección de secretos, mypy, Bandit, auditoría sin vulnerabilidades conocidas y pytest con cobertura sobre una prueba temporal. La comprobación del umbral rechazó una rama financiera sin cubrir y un módulo financiero sin importar. Aceptó la cobertura financiera completa con código de interfaz ficticio sin cubrir. El MVP aún carece de módulos y pruebas propios.
+
+## Esqueleto Flet · T-004
+
+Desde la raíz, ejecutar `uv sync --locked` y luego `uv run --locked flet run src/main.py`. La configuración de Flet toma `src/` como raíz para el empaquetado. La pantalla inicial muestra «Próximos cobros» con un estado vacío en español. El dominio y SQLite se incorporan en las tareas siguientes.
+
+Se abrió y se inspeccionó visualmente la pantalla en Windows con Flet 1.1.4. Pasaron Ruff, mypy, Bandit y la auditoría de dependencias. La detección del encabezado mediante Windows UI Automation no se pudo confirmar. La verificación móvil del MVP queda en T-013.
 
 ## Verificación de persistencia · T-002
 

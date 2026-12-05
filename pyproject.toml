@@ -12,7 +12,7 @@ dependencies = [
 dev = [
     "bandit",
     "detect-secrets",
-    "flet[cli]==1.1.4",
+    "flet[cli,desktop]==1.1.4",
     "mypy",
     "pip-audit",
     "pre-commit",
@@ -20,6 +20,12 @@ dev = [
     "pytest-cov",
     "ruff",
 ]
+
+[tool.flet]
+product = "Alessa"
+
+[tool.flet.app]
+path = "src"
 
 [tool.uv]
 package = false

@@ -1,6 +1,6 @@
 # Tareas de SPEC-001
 
-Estado · Especificación, diseño y plan aprobados. Implementación pendiente.
+Estado · Implementación iniciada. Esqueleto Flet comprobado en Windows.
 
 ## Descubrimiento
 
@@ -57,7 +57,7 @@ Estado · Especificación, diseño y plan aprobados. Implementación pendiente.
 
 ## Implementación
 
-- [ ] T-004 Crear esqueleto Flet.
+- [x] T-004 Crear y ejecutar el esqueleto Flet. [Comando y evidencia](plan.md#esqueleto-flet--t-004)
 - [ ] T-005 Implementar dinero, fechas y dominio con pruebas. Ubicar las reglas financieras en `src/alessa/domain/finance/` y verificar su cobertura de líneas y ramas al 100 %.
 - [ ] T-006 Implementar nombres únicos, teléfono opcional, inventario inicial opcional con costo requerido y visualización de faltantes (FR-001, FR-004, FR-005, FR-007, FR-013).
 - [ ] T-007 Implementar compras pagadas con lotes y gastos con nombre e importe, con envío separado, e indicador y confirmación de costo en Compras (FR-006, FR-008 a FR-012).
