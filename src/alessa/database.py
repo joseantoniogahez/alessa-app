@@ -58,6 +58,60 @@ MIGRATIONS = (
         "CREATE INDEX inventory_movement_product ON inventory_movement(product_id, occurred_on, recorded_at, id)",
         "CREATE UNIQUE INDEX inventory_opening_product ON inventory_movement(product_id) WHERE kind = 'opening'",
     ),
+    (
+        """
+        CREATE TABLE purchase (
+            id TEXT PRIMARY KEY NOT NULL,
+            supplier TEXT,
+            created_on TEXT NOT NULL,
+            received_on TEXT,
+            paid_on TEXT,
+            status TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL,
+            CHECK (
+                (status = 'paid' AND received_on IS NOT NULL AND paid_on IS NOT NULL)
+                OR (status = 'pending_confirmation' AND received_on IS NULL AND paid_on IS NULL)
+            )
+        ) STRICT
+        """,
+        """
+        CREATE TABLE purchase_line (
+            id TEXT PRIMARY KEY NOT NULL,
+            purchase_id TEXT NOT NULL REFERENCES purchase(id),
+            product_id TEXT NOT NULL REFERENCES product(id),
+            quantity INTEGER NOT NULL CHECK (quantity > 0),
+            unit_cost_minor INTEGER NOT NULL CHECK (unit_cost_minor >= 0)
+        ) STRICT
+        """,
+        """
+        ALTER TABLE inventory_lot ADD COLUMN purchase_line_id TEXT REFERENCES purchase_line(id)
+        """,
+        "CREATE UNIQUE INDEX inventory_lot_purchase_line ON inventory_lot(purchase_line_id)",
+        "CREATE INDEX purchase_paid_on ON purchase(paid_on)",
+        "CREATE INDEX purchase_line_purchase ON purchase_line(purchase_id)",
+        """
+        CREATE TABLE expense (
+            id TEXT PRIMARY KEY NOT NULL,
+            name TEXT NOT NULL,
+            amount_minor INTEGER NOT NULL CHECK (amount_minor >= 0),
+            incurred_on TEXT NOT NULL,
+            paid_on TEXT NOT NULL,
+            is_shipping INTEGER NOT NULL CHECK (is_shipping IN (0, 1)),
+            purchase_id TEXT REFERENCES purchase(id),
+            CHECK (purchase_id IS NULL OR is_shipping = 1)
+        ) STRICT
+        """,
+        "CREATE INDEX expense_paid_on ON expense(paid_on)",
+        "CREATE UNIQUE INDEX expense_purchase ON expense(purchase_id)",
+        """
+        CREATE TABLE operation_receipt (
+            id TEXT PRIMARY KEY NOT NULL,
+            kind TEXT NOT NULL,
+            result_id TEXT NOT NULL
+        ) STRICT
+        """,
+    ),
 )
 
 

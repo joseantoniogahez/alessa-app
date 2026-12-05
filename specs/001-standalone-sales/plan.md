@@ -107,6 +107,14 @@ La aplicación abre la base SQLite local desde el almacenamiento persistente de 
 
 En Windows se abrió la app con una base temporal. Desde Productos se comprobó que el formulario conserva los datos al detectar que falta el costo. Después se guardó un producto ficticio con tres unidades a $80.10 y se consultó el movimiento de apertura. Desde Clientes se registró un cliente ficticio sin teléfono. La reapertura, la unicidad de nombres, el saldo negativo visible y el rollback se comprobaron con pytest. La prueba del faltante partió de un movimiento ficticio en SQLite. El flujo real de venta se incorpora en T-008.
 
+## Compras y gastos · T-007
+
+Compras permite registrar varias partidas, capturar las fechas de recepción y pago efectivas y añadir el envío pagado como gasto vinculado. Gastos permite registrar un nombre, importe y fecha de pago, e identificar un envío independiente. Con envío gratis o sin importe de envío, la compra aporta cero a ese desglose. Para una compra «Por confirmar», el formulario conserva productos y cantidades y permite confirmar o corregir sus costos.
+
+La migración v2 conserva los lotes de apertura y añade compras, partidas, gastos y claves de operación. En Windows, con una base temporal, se confirmó una compra provisional ficticia de $150 a $120 con $30 de envío. También se guardó una compra habitual de dos unidades a $110 cada una. Se comprobó en SQLite que los dos lotes conservan sus costos unitarios y el único registro de envío es de $30.
+
+Pytest cubre la migración v1 a v2 con datos previos, la reapertura, los gastos con y sin vínculo, el rollback y el reintento concurrente. El escenario de una unidad faltante registra primero el lote habitual de $110 y deja pendiente la provisional. Al confirmar esta última como otra compra real por $120, queda una unidad disponible y el desembolso de ambas compras suma $230. La prueba parte de una venta simulada en SQLite. T-008 agrega la creación de la compra provisional al vender y verificará que la confirmación conserve el costo histórico de esa venta.
+
 ## Verificación de persistencia · T-002
 
 Una prueba aislada en SQLite 3.45.3 confirmó que las claves foráneas rechazan vencimientos huérfanos, un índice parcial único rechaza un segundo vencimiento vigente y un rollback revierte la escritura y el cambio de versión al reabrir. Otra prueba aislada verificó que dos compras independientes suman $230 y dejan una unidad disponible tras cubrir un faltante. También comprobó que la última corrección es el único abono efectivo y que el valor original sigue disponible. Ambas pruebas usaron tablas mínimas ficticias. Las verificaciones del esquema completo quedan para la implementación.

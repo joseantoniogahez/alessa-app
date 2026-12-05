@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from alessa.catalog import Catalog
-from alessa.database import APPLICATION_ID, connect
+from alessa.database import APPLICATION_ID, MIGRATIONS, connect
 from alessa.domain.catalog import CustomerDetails, DuplicateProductNameError, OpeningStock, ProductDetails
 
 
@@ -27,7 +27,7 @@ def test_opening_stock_persists_with_cost_and_movement_across_reopen(tmp_path: P
         lot = connection.execute("SELECT quantity_received, unit_cost_minor, recorded_at FROM inventory_lot").fetchone()
         assert tuple(lot) == (3, 12_010, "2026-12-05T05:30:00+00:00")
         assert connection.execute("PRAGMA application_id").fetchone()[0] == APPLICATION_ID
-        assert connection.execute("PRAGMA user_version").fetchone()[0] == 1
+        assert connection.execute("PRAGMA user_version").fetchone()[0] == len(MIGRATIONS)
         assert connection.execute("PRAGMA foreign_key_check").fetchall() == []
 
 

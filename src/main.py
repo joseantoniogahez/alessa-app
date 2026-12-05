@@ -6,10 +6,12 @@ import flet as ft
 
 from alessa.catalog import Catalog
 from alessa.catalog_view import CatalogView
+from alessa.purchases import Purchases
+from alessa.purchases_view import PurchasesView
 
 
 async def main(page: ft.Page) -> None:
-    """Start Alessa with its local catalog."""
+    """Start Alessa with its local database."""
     page.title = "Alessa"
     page.theme = ft.Theme(color_scheme_seed="#6B4162")
     page.appbar = ft.AppBar(title=ft.Text("Alessa"))
@@ -21,7 +23,9 @@ async def main(page: ft.Page) -> None:
         if storage is None:
             support = await ft.StoragePaths().get_application_support_directory()
             storage = str(Path(support) / "data")
-        catalog = Catalog(Path(storage) / "Alessa" / "alessa.sqlite3")
+        path = Path(storage) / "Alessa" / "alessa.sqlite3"
+        catalog = Catalog(path)
+        purchases = Purchases(path)
     except (OSError, sqlite3.Error, ValueError) as error:
         message = (
             str(error)
@@ -33,6 +37,7 @@ async def main(page: ft.Page) -> None:
         return
 
     view = CatalogView(page, body, catalog)
+    purchases_view = PurchasesView(view, purchases)
 
     def show_home() -> None:
         view.show("Próximos cobros", ft.Text("Los cobros pendientes aparecerán aquí."))
@@ -40,13 +45,21 @@ async def main(page: ft.Page) -> None:
     async def navigate(_event: ft.Event[ft.NavigationBar]) -> None:
         screens[navigation.selected_index]()
 
-    screens = (show_home, view.show_products, view.show_customers)
+    screens = (
+        show_home,
+        view.show_products,
+        view.show_customers,
+        purchases_view.show_purchases,
+        purchases_view.show_expenses,
+    )
     navigation = ft.NavigationBar(
         selected_index=0,
         destinations=[
             ft.NavigationBarDestination(icon=ft.Icons.HOME_OUTLINED, label="Inicio"),
             ft.NavigationBarDestination(icon=ft.Icons.INVENTORY_2_OUTLINED, label="Productos"),
             ft.NavigationBarDestination(icon=ft.Icons.PEOPLE_OUTLINE, label="Clientes"),
+            ft.NavigationBarDestination(icon=ft.Icons.SHOPPING_BAG_OUTLINED, label="Compras"),
+            ft.NavigationBarDestination(icon=ft.Icons.RECEIPT_LONG_OUTLINED, label="Gastos"),
         ],
         on_change=navigate,
     )

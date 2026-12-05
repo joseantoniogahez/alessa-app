@@ -17,7 +17,7 @@ def _required_name(name: str) -> str:
     return name
 
 
-def _price(text: str) -> int:
+def parse_amount(text: str) -> int:
     try:
         value = Decimal(text)
         if not value.is_finite() or not 0 <= value <= Decimal(f"{SQLITE_MAX_INTEGER}e-2"):
@@ -39,7 +39,7 @@ class ProductDetails:
 
     @classmethod
     def from_input(cls, name: str, cash: str, installments: str) -> "ProductDetails":
-        return cls(_required_name(name), _price(cash), _price(installments))
+        return cls(_required_name(name), parse_amount(cash), parse_amount(installments))
 
     @property
     def name_key(self) -> str:
@@ -66,7 +66,7 @@ class OpeningStock:
             raise ValueError("Para registrar un costo inicial, indica una cantidad válida mayor que cero.")
         if not unit_cost:
             raise ValueError("Escribe el costo unitario del inventario inicial.")
-        return cls(quantity, _price(unit_cost))
+        return cls(quantity, parse_amount(unit_cost))
 
 
 @dataclass(frozen=True, slots=True)

@@ -15,7 +15,7 @@ MOVEMENT_LABELS = {
 }
 
 
-def _amount_field(label: str, cents: int | None = None) -> ft.TextField:
+def amount_field(label: str, cents: int | None = None) -> ft.TextField:
     return ft.TextField(
         label=label,
         value=str(from_minor_units(cents)) if cents is not None else "",
@@ -93,10 +93,10 @@ class CatalogView:
     def product_form(self, product: Product | None = None) -> None:
         details = product.details if product else None
         name = ft.TextField(label="Nombre", value=details.name if details else "")
-        cash = _amount_field("Precio de contado (MXN)", details.cash_minor if details else None)
-        installments = _amount_field("Precio en abonos (MXN)", details.installments_minor if details else None)
+        cash = amount_field("Precio de contado (MXN)", details.cash_minor if details else None)
+        installments = amount_field("Precio en abonos (MXN)", details.installments_minor if details else None)
         units = ft.TextField(label="Unidades iniciales (opcional)", keyboard_type=ft.KeyboardType.NUMBER)
-        unit_cost = _amount_field("Costo unitario inicial (MXN)")
+        unit_cost = amount_field("Costo unitario inicial (MXN)")
 
         def save() -> None:
             values = ProductDetails.from_input(name.value or "", cash.value or "", installments.value or "")
