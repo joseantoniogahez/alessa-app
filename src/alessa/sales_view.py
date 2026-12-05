@@ -1,4 +1,5 @@
 from collections import Counter
+from collections.abc import Callable
 from datetime import date
 from uuid import uuid4
 
@@ -150,16 +151,29 @@ class SaleLinesForm:
 
 
 class SalesView:
-    def __init__(self, screen: CatalogView, sales: Sales) -> None:
+    def __init__(self, screen: CatalogView, sales: Sales, show_statistics: Callable[[], None]) -> None:
         self.screen = screen
         self.sales = sales
+        self.show_statistics = show_statistics
         self.detail = SaleDetailView(screen, sales, self.show_sales)
         self.receivable_detail = SaleDetailView(screen, sales, self.show_receivables, back_label="Volver a cobros")
 
     def show_receivables(self) -> None:
         today = self.sales.today()
         receivables = self.sales.receivables()
-        rows: list[ft.Control] = [ft.FilledButton("Ventas", icon=ft.Icons.POINT_OF_SALE, on_click=self.open_sales)]
+
+        async def open_statistics(_event: ft.Event) -> None:
+            self.show_statistics()
+
+        rows: list[ft.Control] = [
+            ft.Row(
+                [
+                    ft.FilledButton("Ventas", icon=ft.Icons.POINT_OF_SALE, on_click=self.open_sales),
+                    ft.TextButton("Estadísticas", icon=ft.Icons.BAR_CHART, on_click=open_statistics),
+                ],
+                wrap=True,
+            )
+        ]
         for receivable in receivables:
             target = receivable.target
             mode = mode_name(receivable.mode)

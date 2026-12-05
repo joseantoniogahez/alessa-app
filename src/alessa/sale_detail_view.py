@@ -14,7 +14,8 @@ from alessa.sales import CollectionDate, PaymentEntry, PaymentHistory, SaleDetai
 
 
 def money(cents: int) -> str:
-    return f"${from_minor_units(cents):,.2f}"
+    sign = "−" if cents < 0 else ""
+    return f"{sign}${from_minor_units(abs(cents)):,.2f}"
 
 
 def mode_name(mode: SaleMode) -> str:

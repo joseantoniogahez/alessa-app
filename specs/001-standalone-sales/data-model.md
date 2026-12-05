@@ -37,7 +37,8 @@ Las tablas usan identificadores UUID en texto. Los importes en MXN se guardan co
 
 - Guardar fechas de negocio y vencimientos como `YYYY-MM-DD` en America/Mexico_City. Guardar instantes de auditoría en UTC. Inyectar el reloj para sugerencias dependientes del día actual.
 - Indexar ventas por `sold_on`, compras y gastos por `paid_on`, correcciones por abono y revisión, movimientos por producto y lotes por producto y orden FIFO. La cartera usa el vencimiento vigente y el saldo efectivo.
-- Usar la fecha de venta para ventas y costo vendido. Usar las fechas efectivas de recepción de pagos y desembolsos para cobros y gastos. Para sugerir el inicio de estadísticas, considerar las fechas de los registros de ventas, compras y gastos según la [especificación](spec.md#indicadores).
+- Usar la fecha de venta para ventas y costo vendido. Usar las fechas efectivas de recepción de pagos y desembolsos para cobros y gastos. Para sugerir el inicio de estadísticas, considerar la fecha de venta, la primera entre recepción y pago de cada compra y la primera entre realización y pago de cada gasto. Para una compra provisional se usa su fecha de creación. Aplicar la [base de fechas de cada indicador](spec.md#indicadores) dentro de un periodo con ambos extremos incluidos.
+- Leer las operaciones de estadísticas en una sola transacción para que resumen y detalle reflejen los mismos datos. Multiplicar cantidad por costo y sumar los importes en Python con centavos enteros. Así se conserva la precisión cuando un acumulado supera el rango entero de SQLite.
 - Existencia visible = máximo entre cero y la suma de movimientos. Faltante visible = máximo entre cero y el opuesto de esa suma. Ganancia bruta estimada conserva el costo histórico asignado a cada unidad vendida.
 
 ## Migraciones y respaldo

@@ -141,6 +141,14 @@ Inicio lista los cobros de contado y en abonos con saldo pendiente. Ordena por f
 
 Pytest comprobó el orden de los cobros vencidos, de hoy y futuros, la exclusión de ventas liquidadas, la reprogramación, una corrección que recalculó el saldo y el regreso a cartera al reabrir una venta. En la app de Windows se verificó que el cobro vencido aparece antes de uno futuro, que la lista muestra el importe esperado y que se puede abrir el detalle y volver a cobros. Mediante eventos de Flet también se verificó el estado vacío y la actualización de la lista después de liquidar una venta. La validación en Android e iOS corresponde a T-013.
 
+## Estadísticas por periodo · T-011
+
+Desde Inicio → Estadísticas se pueden editar ambas fechas y abrir el cálculo de cada indicador con sus operaciones. El inicio se sugiere con la fecha más antigua de venta, compra o gasto. El fin sugerido es hoy, o la fecha inicial si todos los registros tienen fecha futura. Los gastos se desglosan en compras pagadas, envío y otros gastos. El costo vendido identifica las asignaciones provisionales que quedaron registradas en la venta. Por cobrar incluye todas las ventas abiertas.
+
+Pytest reprodujo el ejemplo del periodo con ventas de $600, cobros de $200, $450 por cobrar, gastos de $410, costo vendido de $260, ganancia bruta de $340 y resultado después de gastos de −$70. También verificó el recálculo del periodo original tras un ajuste en diciembre, una corrección de pago que cambió el mes del cobro, la conservación del costo provisional y los importes acumulados por encima del rango entero de SQLite.
+
+En la app de escritorio de Windows se abrió Estadísticas, se visualizó el periodo sugerido y se consultó el detalle del cobro de $200. Mediante eventos de Flet se verificaron el desglose de envío, la marca de costo provisional, el rechazo de fechas invertidas y el recálculo al seleccionar un solo día. La validación en Android e iOS corresponde a T-013.
+
 ## Verificación de persistencia · T-002
 
 Una prueba aislada en SQLite 3.45.3 confirmó que las claves foráneas rechazan vencimientos huérfanos, un índice parcial único rechaza un segundo vencimiento vigente y un rollback revierte la escritura y el cambio de versión al reabrir. Otra prueba aislada verificó que dos compras independientes suman $230 y dejan una unidad disponible tras cubrir un faltante. También comprobó que la última corrección es el único abono efectivo y que el valor original sigue disponible. Ambas pruebas usaron tablas mínimas ficticias. Las verificaciones del esquema completo quedan para la implementación.

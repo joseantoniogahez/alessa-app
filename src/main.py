@@ -10,6 +10,8 @@ from alessa.purchases import Purchases
 from alessa.purchases_view import PurchasesView
 from alessa.sales import Sales
 from alessa.sales_view import SalesView
+from alessa.statistics import Statistics
+from alessa.statistics_view import StatisticsView
 
 
 async def main(page: ft.Page) -> None:
@@ -29,6 +31,7 @@ async def main(page: ft.Page) -> None:
         catalog = Catalog(path)
         purchases = Purchases(path)
         sales = Sales(path)
+        statistics = Statistics(path)
     except (OSError, sqlite3.Error, ValueError) as error:
         message = (
             str(error)
@@ -41,7 +44,12 @@ async def main(page: ft.Page) -> None:
 
     view = CatalogView(page, body, catalog)
     purchases_view = PurchasesView(view, purchases)
-    sales_view = SalesView(view, sales)
+
+    def show_home() -> None:
+        sales_view.show_receivables()
+
+    statistics_view = StatisticsView(view, statistics, show_home)
+    sales_view = SalesView(view, sales, statistics_view.show)
 
     async def navigate(_event: ft.Event[ft.NavigationBar]) -> None:
         screens[navigation.selected_index]()
