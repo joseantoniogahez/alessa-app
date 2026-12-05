@@ -1,0 +1,51 @@
+[project]
+name = "alessa"
+version = "0.1.0"
+description = "Control local de ventas e inventario para vendedoras independientes"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "flet==1.1.4",
+    "tzdata",
+]
+
+[dependency-groups]
+dev = [
+    "bandit",
+    "detect-secrets",
+    "flet[cli]==1.1.4",
+    "mypy",
+    "pip-audit",
+    "pre-commit",
+    "pytest",
+    "pytest-cov",
+    "ruff",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["B", "C90", "E4", "E7", "E9", "F", "I", "N", "SIM", "TID", "UP"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.mypy]
+python_version = "3.12"
+check_untyped_defs = true
+warn_unused_ignores = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.coverage.run]
+branch = true
+source = ["src"]
+
+[tool.coverage.report]
+show_missing = true

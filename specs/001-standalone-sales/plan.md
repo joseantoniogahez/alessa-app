@@ -2,7 +2,7 @@
 
 Estado · Aprobado el 4 de diciembre de 2026 en T-003. Incorpora las decisiones confirmadas hasta D-037.
 
-Aplicar las [reglas técnicas](../../docs/technical-rules.md). Al preparar el entorno, registrar versiones compatibles, comandos de instalación y validación, dependencias bloqueadas y alcance de cobertura en T-014.
+Aplicar las [reglas técnicas](../../docs/technical-rules.md). T-014 documenta las versiones, los comandos, el bloqueo de dependencias y el umbral de cobertura.
 
 ## Direcciones técnicas
 
@@ -34,7 +34,7 @@ Aplicar las [reglas técnicas](../../docs/technical-rules.md). Al preparar el en
 
 Comprobación del 4 de diciembre de 2026 en Windows x64. En un entorno virtual temporal, Python 3.12.7 instaló Flet y su CLI 1.1.4. `pip check` pasó, la CLI indicó Flutter 3.47.9 y una consulta en memoria devolvió SQLite 3.45.3. Esto verifica el entorno Windows. El Python incluido en cada paquete móvil se comprueba al ejecutarlo en su destino.
 
-La prueba usa una app mínima Flet con `main.py` y `requirements.txt` con `flet==1.1.4`. La pantalla muestra la versión de SQLite y un contador de aperturas. El contador inserta una fila por inicio en una base dentro de `FLET_APP_STORAGE_DATA`. En Windows se ejecutó dos veces la lógica de inicio contra el mismo archivo y se comprobaron los valores 1 y 2. La comprobación móvil instala la app, la abre sin conexión, detiene el proceso y comprueba que el contador sigue aumentando al reabrir. La selección definitiva de versiones para el repo corresponde a T-014.
+La prueba usa una app mínima Flet con `main.py` y `requirements.txt` con `flet==1.1.4`. La pantalla muestra la versión de SQLite y un contador de aperturas. El contador inserta una fila por inicio en una base dentro de `FLET_APP_STORAGE_DATA`. En Windows se ejecutó dos veces la lógica de inicio contra el mismo archivo y se comprobaron los valores 1 y 2. La comprobación móvil instala la app, detiene el proceso y comprueba que el contador aumenta al reabrir. Las condiciones de red de cada prueba se detallan abajo. T-014 fija las versiones de desarrollo del repositorio.
 
 | Destino | Ruta de validación |
 | --- | --- |
@@ -54,6 +54,38 @@ Estado · Aprobado.
 - Crear un archivo SQLite descargable, por ejemplo `alessa-respaldo-2026-12-04.sqlite3`, mediante la API de respaldo de SQLite. La copia incluye los datos locales, los historiales y la versión del esquema. [API de respaldo de SQLite](https://www.sqlite.org/backup.html)
 - Restaurar desde un archivo elegido por la vendedora. Verificar en una copia temporal que sea una base de Alessa, que su esquema sea compatible y que pasen las comprobaciones de integridad y claves foráneas. Aplicar las migraciones necesarias a esa copia. [Comprobaciones de SQLite](https://www.sqlite.org/pragma.html#pragma_integrity_check)
 - Pedir confirmación antes de reemplazar los datos locales, conservar una copia previa y mantener la base actual si la restauración falla. El flujo funciona sin conexión.
+
+## Entorno reproducible · T-014
+
+El entorno usa Python 3.12, Flet 1.1.4 y Flutter 3.47.9, la combinación validada en T-001A y T-001B. Se verificó la instalación de desarrollo en Windows con Python 3.12.7 y uv 0.13.13. `pyproject.toml` separa dependencias de ejecución y desarrollo. `uv.lock` fija la resolución de ambas. `tzdata` aporta la zona America/Mexico_City en equipos sin la base de datos de zonas del sistema. La CLI de Flet y el resto de las herramientas quedan en el grupo de desarrollo.
+
+Con Python 3.12 y uv disponibles en el PATH, ejecutar desde la raíz. [Instalación de uv](https://docs.astral.sh/uv/getting-started/installation/)
+
+```text
+uv sync --locked
+uv lock --check
+uv run --locked python -m pre_commit install
+uv run --locked flet --version
+```
+
+`uv sync --locked --no-dev` instala solo las dependencias de ejecución. Para VS Code, seleccionar el Python de `.venv`.
+
+| Momento | Verificaciones |
+| --- | --- |
+| Commit | Ruff lint y formato en archivos Python. Detección de secretos en archivos de texto. |
+| Push | mypy en archivos Python, Bandit en `src/`, auditoría del entorno local sincronizado con el bloqueo y pytest con cobertura cuando cambian archivos Python en `src/` o `tests/`, el script de cobertura o `pyproject.toml`. La auditoría consulta el servicio de avisos por red. |
+
+Para ejecutar los hooks manualmente desde la raíz:
+
+```text
+uv run --locked python -m pre_commit run --all-files --hook-stage pre-commit
+uv run --locked python -m pre_commit run --all-files --hook-stage pre-push
+uv run --locked python scripts/check_coverage.py
+```
+
+La cobertura reporta líneas y ramas de `src/`. El hook de pre-push exige 100 % para las reglas financieras de `src/alessa/domain/finance/`, donde T-005 ubicará esas reglas. Antes de que existan pruebas o módulos financieros, el comando informa que aún no hay pruebas. Cuando existen, pytest aplica su código de salida habitual, incluido el caso de que no encuentre pruebas.
+
+Comprobado en Windows con dos instalaciones desde el bloqueo, una de desarrollo y otra solo de ejecución. Se verificaron Flet y la zona horaria, Ruff, detección de secretos, mypy, Bandit, auditoría sin vulnerabilidades conocidas y pytest con cobertura sobre una prueba temporal. La comprobación del umbral rechazó una rama financiera sin cubrir y un módulo financiero sin importar. Aceptó la cobertura financiera completa con código de interfaz ficticio sin cubrir. El MVP aún carece de módulos y pruebas propios.
 
 ## Verificación de persistencia · T-002
 

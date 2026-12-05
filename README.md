@@ -19,6 +19,10 @@ Los precios predeterminados de contado y en abonos se pueden modificar al regist
 - [Tareas](specs/001-standalone-sales/tasks.md)
 - [Instrucciones para Codex](AGENTS.md)
 
+## Entorno de desarrollo
+
+Consulta [T-014](specs/001-standalone-sales/plan.md#entorno-reproducible--t-014) para instalar las dependencias bloqueadas y activar los hooks de Git.
+
 ## Trabajo con GenAI y Codex
 
 El usuario dirige el producto y aprueba las reglas de negocio. Codex propone, implementa y revisa cambios con base en especificaciones versionadas. Cada cambio sigue descubrimiento, especificación, revisión, aprobación, planificación, implementación y verificación. No se inventan reglas financieras para resolver ambigüedades.

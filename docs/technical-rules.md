@@ -1,6 +1,6 @@
 # Reglas técnicas de Alessa
 
-Estas convenciones orientan el desarrollo del MVP. El repositorio está en fase de especificación. La instalación de herramientas, los hooks y la automatización quedan en el plan técnico.
+Estas convenciones orientan el desarrollo del MVP. El [plan técnico de T-014](../specs/001-standalone-sales/plan.md#entorno-reproducible--t-014) documenta la instalación de herramientas y los hooks de Git.
 
 ## Organización y dependencias
 
@@ -12,7 +12,7 @@ Estas convenciones orientan el desarrollo del MVP. El repositorio está en fase 
 
 ## Python y entorno reproducible
 
-Trabaja desde la raíz. En VS Code selecciona el intérprete de `.venv`. Usa `.\.venv\Scripts\python.exe` en PowerShell o `./.venv/bin/python` en Linux y macOS. Invoca herramientas con ese intérprete y `-m`. Si falta el entorno, informa qué falta en vez de usar paquetes globales por accidente.
+Trabaja desde la raíz. En VS Code selecciona el intérprete de `.venv`. Usa `.\.venv\Scripts\python.exe` en PowerShell o `./.venv/bin/python` en Linux y macOS. Invoca herramientas con `uv run --locked` o con ese intérprete y `-m` cuando la herramienta lo admita. Si falta el entorno, informa qué falta en vez de usar paquetes globales por accidente.
 
 Al preparar el proyecto, documenta las versiones de Python y Flet que se puedan empaquetar en ambos destinos. Declara dependencias en pyproject.toml, separa las de desarrollo y versiona la resolución reproducible. Antes de añadir una dependencia, explica su necesidad y revisa su compatibilidad móvil, especialmente si contiene extensiones nativas.
 
@@ -29,15 +29,15 @@ Usa identificadores en inglés, tipos explícitos en interfaces y funciones púb
 
 ## Validación según el cambio
 
-La siguiente matriz describe la configuración prevista. Registra en el plan los comandos definitivos al habilitarlos. Ejecuta sólo las verificaciones solicitadas o acordadas y distingue resultados obtenidos de pendientes.
+La matriz indica la evidencia esperada según el cambio. El plan registra los comandos de las herramientas configuradas. Ejecuta sólo las verificaciones solicitadas o acordadas y distingue resultados obtenidos de pendientes.
 
 | Cambio | Evidencia esperada |
 | --- | --- |
 | Documentación | Enlaces relativos vigentes y coherencia entre especificación, plan y tareas |
 | Python | Ruff check y format --check, mypy sobre los módulos afectados |
-| Dominio | pytest con ejemplos de la especificación, límites y errores. Propuesta de cobertura del 100 % para reglas financieras con pytest-cov |
+| Dominio | pytest con ejemplos de la especificación, límites y errores. Cobertura del 100 % de líneas y ramas para las reglas financieras con pytest-cov |
 | Persistencia | SQLite temporal, migración con datos previos, rollback y reapertura |
 | Interfaz y empaquetado | Registrar plataforma y dispositivo comprobados, navegación, persistencia y flujo sin conexión |
 | Dependencias o distribución | Revisar bloqueo de versiones, auditoría de dependencias y paquetes móviles |
 
-Al configurar pre-commit, reserva formato, lint y detección de secretos para commit. Deja tipado, análisis con Bandit, auditoría y cobertura para pre-push o CI según el plan aprobado. Evita copiar exclusiones de cobertura o versiones de otros proyectos. La cobertura propuesta se limita al dominio financiero porque las pantallas también necesitan comprobación en dispositivo.
+Al configurar pre-commit, reserva formato, lint y detección de secretos para commit. Deja tipado, análisis con Bandit, auditoría y cobertura para pre-push o CI según el plan aprobado. Evita copiar exclusiones de cobertura o versiones de otros proyectos. El umbral obligatorio se limita al dominio financiero porque las pantallas también necesitan comprobación en dispositivo.

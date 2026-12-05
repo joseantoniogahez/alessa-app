@@ -48,7 +48,7 @@ Estado · Especificación, diseño y plan aprobados. Implementación pendiente.
 ## Diseño técnico
 
 - [x] Documentar las [reglas técnicas](../../docs/technical-rules.md) y el flujo para Codex.
-- [ ] T-014 Configurar entorno reproducible, Ruff, mypy, pytest, cobertura y hooks según el plan. Documentar comandos y acordar umbrales.
+- [x] T-014 Configurar entorno reproducible, Ruff, mypy, pytest, cobertura y hooks. Umbral financiero de 100 % aprobado y comprobado con casos temporales. [Configuración y evidencia](plan.md#entorno-reproducible--t-014)
 
 - [x] T-001A Validar Flet y empaquetado en Android (NFR-005). APK instalado y persistencia sin conexión comprobada en emulador. [Evidencia](plan.md#validación-de-empaquetado--t-001)
 - [x] T-001B Validar empaquetado en iOS (NFR-005). App sin firma instalada en simulador y persistencia comprobada con conexiones externas restringidas en Python. [Evidencia](plan.md#validación-de-empaquetado--t-001)
@@ -58,7 +58,7 @@ Estado · Especificación, diseño y plan aprobados. Implementación pendiente.
 ## Implementación
 
 - [ ] T-004 Crear esqueleto Flet.
-- [ ] T-005 Implementar dinero, fechas y dominio con pruebas.
+- [ ] T-005 Implementar dinero, fechas y dominio con pruebas. Ubicar las reglas financieras en `src/alessa/domain/finance/` y verificar su cobertura de líneas y ramas al 100 %.
 - [ ] T-006 Implementar nombres únicos, teléfono opcional, inventario inicial opcional con costo requerido y visualización de faltantes (FR-001, FR-004, FR-005, FR-007, FR-013).
 - [ ] T-007 Implementar compras pagadas con lotes y gastos con nombre e importe, con envío separado, e indicador y confirmación de costo en Compras (FR-006, FR-008 a FR-012).
 - [ ] T-008 Implementar ventas de contado y en abonos, precios editables, asignación FIFO, compra provisional por faltantes con costo fijo en la venta y fecha de contado sugerida y editable (FR-003, FR-014 a FR-018, BR-011).
