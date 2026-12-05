@@ -44,6 +44,18 @@ Codex implementa sólo las tareas acordadas, actualiza tests y documentos, y rep
 
 Inspeccionar el diff, correr verificaciones especificadas y comparar comportamiento con criterios de aceptación. Resolver discrepancias antes de marcar una especificación completa.
 
+## Correcciones y cambios de alcance
+
+- **Corrección.** Si la implementación se aparta de un requisito o criterio de aceptación vigente, corrígela dentro de ese alcance y verifica el caso que falló. La aprobación de la regla vigente cubre la corrección.
+- **Cambio en una funcionalidad existente.** Si cambia el comportamiento acordado dentro del mismo alcance, actualiza la especificación vigente. Identifica los requisitos y criterios afectados, registra la decisión y ajusta el modelo, el plan y las tareas según el impacto. Si el cambio requiere una decisión de negocio, obtén la aprobación antes de implementar esa parte.
+- **Nueva especificación.** Abre una especificación numerada cuando el objetivo o el alcance sea independiente, o cuando la propuesta sustituya el alcance de una especificación completa. Enlaza las especificaciones relacionadas e identifica qué requisitos se sustituyen. Marca una especificación como `Superseded` cuando se haya aprobado su reemplazo completo.
+
+## Retiro de funcionalidades
+
+Documenta qué requisito se retira, qué podrá seguir haciendo la vendedora independiente con sus registros previos y qué pantallas, reportes o flujos dependen de ellos. Acuerda el retiro y sus efectos antes de implementarlo. En la especificación, identifica el requisito retirado y conserva la referencia a la decisión.
+
+Preserva los datos existentes y el historial de operaciones. Si el retiro afecta la persistencia, define cómo se actualizarán las bases instaladas, qué respaldos se podrán restaurar y cómo se recuperarán los datos ante un fallo. Antes de cerrar la tarea, comprueba con datos ficticios de una versión anterior la actualización, la restauración de un respaldo compatible y la consulta del historial en los flujos que lo usen. Aplica la [matriz de validación](technical-rules.md#validación-según-el-cambio) según el impacto.
+
 ## Cómo pedir trabajo a Codex
 
 Un prompt útil señala:
