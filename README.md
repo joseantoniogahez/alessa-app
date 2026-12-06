@@ -25,8 +25,10 @@ Consulta [T-014](specs/001-standalone-sales/plan.md#entorno-reproducible--t-014)
 
 ## Excel y respaldos
 
-- En **Inicio → Estadísticas**, aplica las fechas con **Consultar periodo** y selecciona **Exportar periodo a Excel**. El archivo incluye **Resumen** con los siete indicadores y **Detalle** con las operaciones que componen cada total.
-- En **Inicio → Respaldos**, selecciona **Guardar respaldo SQLite** para guardar una copia de los datos e historiales. Para recuperarla, elige el archivo con **Elegir respaldo para restaurar**. Cuando Alessa valide la copia, confirma con **Restaurar**.
+Abre **Estadísticas** o **Respaldos** desde el menú inferior. Si la sección está oculta, búscala en `…`.
+
+- En **Estadísticas**, aplica las fechas con **Consultar periodo** y selecciona **Exportar periodo a Excel**. El archivo incluye **Resumen** con los siete indicadores y **Detalle** con las operaciones que componen cada total.
+- En **Respaldos**, selecciona **Guardar respaldo SQLite** para guardar una copia de los datos e historiales. Para recuperarla, elige el archivo con **Elegir respaldo para restaurar**. Cuando Alessa valide la copia, confirma con **Restaurar**.
 - Después de restaurar, **Guardar copia anterior** permite exportar los datos que estaban en el dispositivo antes del reemplazo. Guarda los respaldos en una ubicación privada.
 
 ## Trabajo con GenAI y Codex

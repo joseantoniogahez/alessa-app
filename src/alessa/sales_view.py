@@ -151,13 +151,10 @@ class SaleLinesForm:
 
 
 class SalesView:
-    def __init__(
-        self, screen: CatalogView, sales: Sales, show_statistics: Callable[[], None], show_backups: Callable[[], None]
-    ) -> None:
+    def __init__(self, screen: CatalogView, sales: Sales, go_home: Callable[[], None]) -> None:
         self.screen = screen
         self.sales = sales
-        self.show_statistics = show_statistics
-        self.show_backups = show_backups
+        self.go_home = go_home
         self.detail = SaleDetailView(screen, sales, self.show_sales)
         self.receivable_detail = SaleDetailView(screen, sales, self.show_receivables, back_label="Volver a cobros")
 
@@ -165,22 +162,7 @@ class SalesView:
         today = self.sales.today()
         receivables = self.sales.receivables()
 
-        async def open_statistics(_event: ft.Event) -> None:
-            self.show_statistics()
-
-        async def open_backups(_event: ft.Event) -> None:
-            self.show_backups()
-
-        rows: list[ft.Control] = [
-            ft.Row(
-                [
-                    ft.FilledButton("Ventas", icon=ft.Icons.POINT_OF_SALE, on_click=self.open_sales),
-                    ft.TextButton("Estadísticas", icon=ft.Icons.BAR_CHART, on_click=open_statistics),
-                    ft.TextButton("Respaldos", icon=ft.Icons.SAVE_OUTLINED, on_click=open_backups),
-                ],
-                wrap=True,
-            )
-        ]
+        rows: list[ft.Control] = []
         for receivable in receivables:
             target = receivable.target
             mode = mode_name(receivable.mode)
@@ -204,12 +186,9 @@ class SalesView:
             rows.append(ft.Text("No hay cobros pendientes."))
         self.screen.show("Próximos cobros", *rows)
 
-    async def open_sales(self, _event: ft.Event) -> None:
-        self.show_sales()
-
     def show_sales(self, recorded: RecordedSale | None = None) -> None:
         async def home(_event: ft.Event) -> None:
-            self.show_receivables()
+            self.go_home()
 
         rows: list[ft.Control] = [
             ft.Row(

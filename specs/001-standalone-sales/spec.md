@@ -144,6 +144,26 @@ Ejemplos en MXN:
 
 Servidor, sincronización, SaaS, cuentas de usuarios, multiusuario, cuentas por pagar, pagos electrónicos, facturación, contabilidad fiscal, notificaciones push, devoluciones, cancelaciones y reembolsos.
 
+## Menú inferior e Inicio
+
+La vendedora independiente puede entrar a las secciones del negocio desde el menú inferior y consultar sus próximos cobros al abrir Inicio. Esta revisión corresponde a la navegación de SPEC-001.
+
+### Requisitos de navegación
+
+- **FR-035.** El menú inferior ofrece, de izquierda a derecha, **Inicio, Productos, Ventas, Clientes, Compras, Gastos, Estadísticas y Respaldos**. Si caben todos, se muestran directamente. Si el ancho disponible es insuficiente, se reserva el último lugar para `…`, con etiqueta accesible «Más opciones». Se muestran los primeros destinos que quepan con sus etiquetas legibles y se agrupan los demás en un menú que conserva el mismo orden. Si solo cabe un control, `…` da acceso a todos los destinos.
+- **FR-036.** El contenido de **Inicio** es **Próximos cobros**, con su lista y su estado vacío cuando corresponda. Los accesos a Ventas, Estadísticas y Respaldos pasan del contenido de Inicio al menú inferior. Cada cobro sigue abriendo su detalle.
+
+### Comportamiento al navegar
+
+Al elegir una opción dentro de `…`, se cierra el menú y se abre la sección elegida. El menú inferior indica la sección activa, mediante su destino directo si está visible o mediante `…` si está dentro del menú. Al cambiar el ancho, se recalculan los destinos visibles sin cambiar de sección ni volver a cargar el contenido actual.
+
+### Criterios de aceptación de navegación
+
+1. Con ancho suficiente aparecen los ocho destinos en el orden indicado y cada uno abre su sección. El botón `…` se oculta.
+2. Con ancho reducido el menú ocupa una sola fila, conserva el orden y mantiene etiquetas legibles. El botón `…` queda al final y abre solo los destinos restantes, en su orden original. Cada opción abre su sección y queda indicada como activa.
+3. Al estrechar y volver a ensanchar la ventana o al girar el dispositivo, la sección abierta se conserva y su indicador se actualiza. Si una sección pasa al menú de `…`, sigue disponible allí.
+4. Al abrir o volver a Inicio se ve Próximos cobros. Con cobros pendientes se puede abrir un detalle y regresar a la lista. Con la lista vacía se muestra «No hay cobros pendientes.». Los accesos a Ventas, Estadísticas y Respaldos están en el menú inferior.
+
 ## Diseño de respaldo
 
 El [plan de respaldo y restauración](plan.md#respaldo-y-restauración) documenta el formato y el flujo aprobados.

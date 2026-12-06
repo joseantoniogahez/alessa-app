@@ -28,7 +28,18 @@ Aplicar las [reglas técnicas](../../docs/technical-rules.md). T-014 documenta l
 9. Implementar cartera ordenada por vencimiento.
 10. Implementar indicadores con fórmulas acordadas, fecha mínima entre registros y recálculo del periodo original ante ajustes.
 11. Implementar reportes en Excel con resumen y detalle aprobados, respaldo y restauración. Generar el respaldo en SQLite y verificar la recuperación de datos e historiales.
-12. Verificar flujo de trabajo en Android e iOS.
+12. Adaptar el menú inferior y concentrar Inicio en Próximos cobros (T-015).
+13. Verificar el flujo de trabajo en Android e iOS con la navegación de T-015 (T-013).
+
+## Menú inferior adaptable · T-015
+
+[Cambio de navegación aprobado](spec.md#menú-inferior-e-inicio). T-015 precede a T-013.
+
+- Mantener una lista ordenada de destinos en la interfaz Flet y calcular cuáles quedan a la vista a partir del ancho disponible. Conectar cada destino con su pantalla actual y conservar la sección activa al recalcular el menú.
+- Actualizar Inicio para mostrar Próximos cobros y reutilizar el flujo actual de detalle y regreso. Actualizar en el README las rutas para exportar reportes y gestionar respaldos cuando se implemente el cambio.
+- Verificar con datos ficticios los ocho destinos, el menú reducido, la selección directa e indirecta, el cambio de ancho sin perder la pantalla activa y los estados de Inicio con lista y sin cobros. Registrar la verificación de escritorio en T-015 y repetir los recorridos del menú en Android e iOS durante T-013.
+
+En Flet para Windows se comprobó que una ventana de 980 unidades lógicas muestra los ocho destinos y una de 450 muestra Inicio, Productos, Ventas y `…`. Con los eventos de Flet se recorrieron las ocho secciones, se eligió Respaldos desde `…` y se comprobó que permanece abierta al ensanchar la ventana. Con una base temporal se verificaron el estado vacío de Próximos cobros, la apertura del detalle de una venta de $500 con $300 pendientes y el regreso a la lista. Pytest cubre los límites de ancho y la selección al cambiar el tamaño.
 
 ## Validación de empaquetado · T-001
 

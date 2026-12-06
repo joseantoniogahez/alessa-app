@@ -66,4 +66,5 @@ Estado · Implementación iniciada. Esqueleto Flet comprobado en Windows.
 - [x] T-010 Implementar cartera ordenada por fecha esperada en Inicio (FR-024 a FR-027). [Evidencia](plan.md#cartera-en-inicio--t-010)
 - [x] T-011 Implementar los siete indicadores con fecha inicial y recálculo histórico. Verificar los ejemplos del periodo (FR-028 a FR-031). [Evidencia](plan.md#estadísticas-por-periodo--t-011)
 - [x] T-012 Implementar reportes XLSX con resumen y detalle, respaldo y restauración (FR-032, FR-034). Verificar apertura del Excel, recuperación de datos e historiales desde SQLite y conservación de los datos actuales si la restauración falla. [Evidencia](plan.md#excel-y-respaldos--t-012)
-- [ ] T-013 Verificar el flujo completo en Android e iOS, incluida la prueba del MVP con desconexión total.
+- [x] T-015 Adaptar el menú inferior al ancho disponible y dejar Próximos cobros como contenido de Inicio (FR-035 y FR-036). Verificar el orden, los destinos bajo `…`, la selección al cambiar el ancho y el acceso al detalle de cobro. [Especificación](spec.md#menú-inferior-e-inicio) · [Evidencia](plan.md#menú-inferior-adaptable--t-015)
+- [ ] T-013 Verificar el flujo completo en Android e iOS después de T-015, incluida la prueba del MVP con desconexión total.

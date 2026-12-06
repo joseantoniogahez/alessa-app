@@ -8,6 +8,7 @@ from alessa.backup_view import BackupView
 from alessa.backups import Backups
 from alessa.catalog import Catalog
 from alessa.catalog_view import CatalogView
+from alessa.navigation import BottomNavigation, Destination
 from alessa.purchases import Purchases
 from alessa.purchases_view import PurchasesView
 from alessa.sales import Sales
@@ -51,35 +52,26 @@ async def main(page: ft.Page) -> None:
     page.services.append(picker)
 
     def show_home() -> None:
-        sales_view.show_receivables()
+        navigation.select(0)
 
     statistics_view = StatisticsView(view, statistics, picker, show_home)
     backup_view = BackupView(view, backups, picker, show_home)
-    sales_view = SalesView(view, sales, statistics_view.show, backup_view.show)
-
-    async def navigate(_event: ft.Event[ft.NavigationBar]) -> None:
-        screens[navigation.selected_index]()
-
-    screens = (
-        sales_view.show_receivables,
-        view.show_products,
-        view.show_customers,
-        purchases_view.show_purchases,
-        purchases_view.show_expenses,
+    sales_view = SalesView(view, sales, show_home)
+    navigation = BottomNavigation(
+        page,
+        (
+            Destination("Inicio", ft.Icons.HOME_OUTLINED, sales_view.show_receivables),
+            Destination("Productos", ft.Icons.INVENTORY_2_OUTLINED, view.show_products),
+            Destination("Ventas", ft.Icons.POINT_OF_SALE, sales_view.show_sales),
+            Destination("Clientes", ft.Icons.PEOPLE_OUTLINE, view.show_customers),
+            Destination("Compras", ft.Icons.SHOPPING_BAG_OUTLINED, purchases_view.show_purchases),
+            Destination("Gastos", ft.Icons.RECEIPT_LONG_OUTLINED, purchases_view.show_expenses),
+            Destination("Estadísticas", ft.Icons.BAR_CHART, statistics_view.show),
+            Destination("Respaldos", ft.Icons.SAVE_OUTLINED, backup_view.show),
+        ),
     )
-    navigation = ft.NavigationBar(
-        selected_index=0,
-        destinations=[
-            ft.NavigationBarDestination(icon=ft.Icons.HOME_OUTLINED, label="Inicio"),
-            ft.NavigationBarDestination(icon=ft.Icons.INVENTORY_2_OUTLINED, label="Productos"),
-            ft.NavigationBarDestination(icon=ft.Icons.PEOPLE_OUTLINE, label="Clientes"),
-            ft.NavigationBarDestination(icon=ft.Icons.SHOPPING_BAG_OUTLINED, label="Compras"),
-            ft.NavigationBarDestination(icon=ft.Icons.RECEIPT_LONG_OUTLINED, label="Gastos"),
-        ],
-        on_change=navigate,
-    )
-    page.navigation_bar = navigation
-    sales_view.show_receivables()
+    page.controls.append(navigation.control)
+    show_home()
 
 
 if __name__ == "__main__":
