@@ -8,7 +8,7 @@ La especificación acordada es la fuente de verdad del comportamiento. Codex pue
 
 ### 1. Descubrimiento
 
-Describir el problema, usuario, contexto, resultado esperado y ejemplos reales. Identificar ambigüedades. No diseñar pantallas o tablas antes de entender las reglas.
+Describir el problema, usuario, contexto y resultado esperado. Usar datos ficticios para documentar situaciones representativas. Identificar ambigüedades. No diseñar pantallas o tablas antes de entender las reglas.
 
 ### 2. Especificación
 

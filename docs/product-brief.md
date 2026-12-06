@@ -21,7 +21,7 @@ MVP para una vendedora desde su teléfono. Enfoque inicial: vendedoras independi
 - Ventas de contado pagadas, pendientes o parcialmente pagadas. Sugerir el mismo día para cobrar el saldo y permitir editar la fecha.
 - Ventas en abonos, pago inicial fechado (puede ser cero), abonos variables y reprogramación del siguiente cobro.
 - Ajuste auditable del total cuando una venta de contado se retrasa y pasa al precio en abonos. Reducciones de precio antes de cerrar la venta y después de recibir pagos.
-- Inicio con cobros ordenados por fecha.
+- Inicio muestra Próximos cobros ordenados por fecha. El menú inferior se adapta al ancho de pantalla y agrupa los demás accesos bajo `…` cuando hace falta espacio.
 - Estadísticas por periodo con fórmulas visibles.
 - Reportes descargables en Excel con resumen y detalle, respaldo y restauración.
 - Persistencia SQLite local y operación offline.

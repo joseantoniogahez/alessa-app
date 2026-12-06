@@ -1,6 +1,7 @@
 # SPEC-001: Control standalone de ventas e inventario
 
 - Estado: Approved
+- Avance del MVP: desarrollo en pausa durante el piloto Android. La validación completa de iOS sin conexión está aplazada. [Tareas](tasks.md#validación-móvil-y-piloto)
 - Fecha: 2026-12-04
 - Nombre de la app: Alessa, inspirado en Alejandra.
 - Plataformas: Android e iOS

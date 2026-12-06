@@ -28,6 +28,10 @@ product = "Alessa"
 [tool.flet.app]
 path = "src"
 
+[tool.flet.android.manifest_application]
+allowBackup = false
+fullBackupContent = false
+
 [tool.uv]
 package = false
 

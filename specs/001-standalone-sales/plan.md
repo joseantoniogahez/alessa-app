@@ -29,15 +29,16 @@ Aplicar las [reglas técnicas](../../docs/technical-rules.md). T-014 documenta l
 10. Implementar indicadores con fórmulas acordadas, fecha mínima entre registros y recálculo del periodo original ante ajustes.
 11. Implementar reportes en Excel con resumen y detalle aprobados, respaldo y restauración. Generar el respaldo en SQLite y verificar la recuperación de datos e historiales.
 12. Adaptar el menú inferior y concentrar Inicio en Próximos cobros (T-015).
-13. Verificar el flujo de trabajo en Android e iOS con la navegación de T-015 (T-013).
+13. Verificar el flujo sin conexión en Android (T-013A) y el empaquetado, arranque y persistencia en simulador iOS (T-013B), con la navegación de T-015.
+14. Completar el circuito en iOS con desconexión total (T-013C). Queda aplazado durante el piloto en Android por falta de un iPhone o un simulador con red aislada.
 
 ## Menú inferior adaptable · T-015
 
-[Cambio de navegación aprobado](spec.md#menú-inferior-e-inicio). T-015 precede a T-013.
+[Cambio de navegación aprobado](spec.md#menú-inferior-e-inicio). T-015 precede a la validación móvil.
 
 - Mantener una lista ordenada de destinos en la interfaz Flet y calcular cuáles quedan a la vista a partir del ancho disponible. Conectar cada destino con su pantalla actual y conservar la sección activa al recalcular el menú.
 - Actualizar Inicio para mostrar Próximos cobros y reutilizar el flujo actual de detalle y regreso. Actualizar en el README las rutas para exportar reportes y gestionar respaldos cuando se implemente el cambio.
-- Verificar con datos ficticios los ocho destinos, el menú reducido, la selección directa e indirecta, el cambio de ancho sin perder la pantalla activa y los estados de Inicio con lista y sin cobros. Registrar la verificación de escritorio en T-015 y repetir los recorridos del menú en Android e iOS durante T-013.
+- Verificar con datos ficticios los ocho destinos, el menú reducido, la selección directa e indirecta, el cambio de ancho sin perder la pantalla activa y los estados de Inicio con lista y sin cobros. Registrar la verificación de escritorio en T-015 y repetir los recorridos del menú en Android (T-013A) e iOS (T-013C).
 
 En Flet para Windows se comprobó que una ventana de 980 unidades lógicas muestra los ocho destinos y una de 450 muestra Inicio, Productos, Ventas y `…`. Con los eventos de Flet se recorrieron las ocho secciones, se eligió Respaldos desde `…` y se comprobó que permanece abierta al ensanchar la ventana. Con una base temporal se verificaron el estado vacío de Próximos cobros, la apertura del detalle de una venta de $500 con $300 pendientes y el regreso a la lista. Pytest cubre los límites de ancho y la selección al cambiar el tamaño.
 
@@ -54,7 +55,7 @@ La prueba usa una app mínima Flet con `main.py` y `requirements.txt` con `flet=
 
 **T-001A · Android verificado.** `flet build apk` terminó con código 0 y produjo `alessa_t001.apk`. ADB instaló el APK en un emulador Android 15 (API 35, x86_64). Con modo avión activo y sin red predeterminada, ambas aperturas en frío mostraron SQLite 3.45.3. El contador persistió y pasó de 1 a 2 tras detener el proceso. SHA-256 del APK: `d44833028db24a28d70e4f5c6e3ebc22f08459a99b29afe5134744bfaeccfb0c`.
 
-**T-001B · iOS verificado en simulador.** GitHub Actions ejecutó `flet build ios-simulator --yes --python-version 3.12` con Flet 1.1.4 en `macos-26` y Xcode 26.6. El runner instaló la app sin firma en un iPhone 17 Pro simulado y comprobó en SQLite los valores 1 y 2 tras detener y volver a lanzar la app. La prueba impidió conexiones externas desde Python y permitió la comunicación local. La desconexión completa del equipo de prueba y el flujo completo del MVP quedan para T-013. [Ejecución exitosa](https://github.com/joseantoniogahez/alessa-app/actions/runs/47451715589)
+**T-001B · iOS verificado en simulador.** GitHub Actions ejecutó `flet build ios-simulator --yes --python-version 3.12` con Flet 1.1.4 en `macos-26` y Xcode 26.6. El runner instaló la app sin firma en un iPhone 17 Pro simulado y comprobó en SQLite los valores 1 y 2 tras detener y volver a lanzar la app. La prueba impidió conexiones externas desde Python y permitió la comunicación local. El arranque del MVP se verificó en T-013B. El recorrido completo con desconexión total corresponde a T-013C. [Ejecución exitosa](https://github.com/joseantoniogahez/alessa-app/actions/runs/47451715589)
 
 El primer intento, con Xcode 16.4, falló al compilar `device_info_plus` 13.3.0 porque el SDK no reconocía `isiOSAppOnVision`. El cambio a Xcode 26.6 resolvió el fallo observado. [Primer intento](https://github.com/joseantoniogahez/alessa-app/actions/runs/47450971073) · [Código de la prueba](https://github.com/joseantoniogahez/alessa-app/tree/verify/t001b-ios/verification/t001b)
 
@@ -94,15 +95,15 @@ uv run --locked python -m pre_commit run --all-files --hook-stage pre-push
 uv run --locked python scripts/check_coverage.py
 ```
 
-La cobertura reporta líneas y ramas de `src/`. El hook de pre-push exige 100 % para las reglas financieras de `src/alessa/domain/finance/`, donde T-005 ubicará esas reglas. Antes de que existan pruebas o módulos financieros, el comando informa que aún no hay pruebas. Cuando existen, pytest aplica su código de salida habitual, incluido el caso de que no encuentre pruebas.
+La cobertura reporta líneas y ramas de `src/`. El hook de pre-push exige 100 % para las reglas financieras de `src/alessa/domain/finance/`, donde T-005 incorporó las primeras reglas. El script verifica que todos los módulos financieros estén cubiertos y devuelve un error si quedan líneas o ramas sin probar.
 
-Comprobado en Windows con dos instalaciones desde el bloqueo, una de desarrollo y otra solo de ejecución. Se verificaron Flet y la zona horaria, Ruff, detección de secretos, mypy, Bandit, auditoría sin vulnerabilidades conocidas y pytest con cobertura sobre una prueba temporal. La comprobación del umbral rechazó una rama financiera sin cubrir y un módulo financiero sin importar. Aceptó la cobertura financiera completa con código de interfaz ficticio sin cubrir. El MVP aún carece de módulos y pruebas propios.
+En T-014 se comprobaron dos instalaciones en Windows desde el bloqueo, una de desarrollo y otra solo de ejecución. Se verificaron Flet y la zona horaria, Ruff, detección de secretos, mypy, Bandit, auditoría sin vulnerabilidades conocidas y pytest con cobertura sobre una prueba temporal. La comprobación del umbral rechazó una rama financiera sin cubrir y un módulo financiero sin importar. Aceptó la cobertura financiera completa con código de interfaz ficticio sin cubrir.
 
 ## Esqueleto Flet · T-004
 
 Desde la raíz, ejecutar `uv sync --locked` y luego `uv run --locked flet run src/main.py`. La configuración de Flet toma `src/` como raíz para el empaquetado. La pantalla inicial muestra «Próximos cobros» con un estado vacío en español. El dominio y SQLite se incorporan en las tareas siguientes.
 
-Se abrió y se inspeccionó visualmente la pantalla en Windows con Flet 1.1.4. Pasaron Ruff, mypy, Bandit y la auditoría de dependencias. La detección del encabezado mediante Windows UI Automation no se pudo confirmar. La verificación móvil del MVP queda en T-013.
+Se abrió y se inspeccionó visualmente la pantalla en Windows con Flet 1.1.4. Pasaron Ruff, mypy, Bandit y la auditoría de dependencias. La detección del encabezado mediante Windows UI Automation no se pudo confirmar. La evidencia posterior está en la [validación móvil](#circuito-móvil-sin-conexión--t-013).
 
 ## Dominio base · T-005
 
@@ -128,7 +129,7 @@ Pytest cubre la migración v1 a v2 con datos previos, la reapertura, los gastos 
 
 ## Registro de ventas · T-008
 
-Desde Inicio se abre Ventas. La captura propone el precio por modalidad y permite modificarlo en cada partida. Si hay faltantes, muestra las unidades disponibles y advierte que se creará una compra provisional. Para contado con saldo, se toma la fecha de la venta si la vendedora deja en blanco la fecha de cobro. En abonos se conserva el pago inicial fechado, incluido el de cero. Las ventas en abonos con saldo requieren fecha del próximo abono y admiten un importe esperado informativo.
+Desde el menú inferior se abre Ventas. La captura propone el precio por modalidad y permite modificarlo en cada partida. Si hay faltantes, muestra las unidades disponibles y advierte que se creará una compra provisional. Para contado con saldo, se toma la fecha de la venta si la vendedora deja en blanco la fecha de cobro. En abonos se conserva el pago inicial fechado, incluido el de cero. Las ventas en abonos con saldo requieren fecha del próximo abono y admiten un importe esperado informativo.
 
 El caso de uso guarda en una transacción la venta, sus partidas, los movimientos, las asignaciones FIFO, la compra provisional cuando corresponde, el pago inicial y el vencimiento. Pytest comprobó la migración v2 a v3 con datos previos, el costo FIFO de $260 para tres unidades, el rollback y el reintento concurrente. También comprobó que una venta con costo de $240 conserva ese costo después de confirmar la compra provisional a $120. Una venta posterior usa el lote confirmado cuando quedan unidades disponibles.
 
@@ -142,7 +143,7 @@ Desde Ventas se abre el detalle de cada operación con saldo, historial y accion
 
 Pytest comprobó que cambiar a abonos una venta de $500 con $200 cobrados deja $400 pendientes cuando el nuevo total es $600. Corrigió un pago de $200 del 30 de noviembre a $100 del 1 de diciembre, y comprobó que un nuevo total de $150 solo se acepta después de la corrección. También verificó el cierre y la reapertura del saldo, la migración v3 a v4, la reapertura de la base, la reversión ante un error de vencimiento y la validación de dos pagos concurrentes sobre el mismo saldo.
 
-En la app de escritorio de Windows se abrió el detalle desde Inicio → Ventas y se liquidó una venta de $500 con un segundo pago de $300. Al reabrir la base temporal se comprobaron los dos pagos y el cierre del vencimiento. Mediante eventos de Flet se registró un pago parcial, se reprogramó el cobro, se corrigió el importe y la fecha del pago, se bloqueó un ajuste por debajo de lo cobrado y se guardó un ajuste que reabrió el saldo. La cartera de Inicio corresponde a T-010 y la validación en Android e iOS a T-013.
+En la prueba de escritorio de Windows se abrió el detalle de venta y se liquidó una venta de $500 con un segundo pago de $300. Al reabrir la base temporal se comprobaron los dos pagos y el cierre del vencimiento. Mediante eventos de Flet se registró un pago parcial, se reprogramó el cobro, se corrigió el importe y la fecha del pago, se bloqueó un ajuste por debajo de lo cobrado y se guardó un ajuste que reabrió el saldo. La cartera de Inicio corresponde a T-010.
 
 La revisión comprobó que una reprogramación sin cambios conserva el historial y que al cambiar un pago parcial a liquidación se puede guardar aunque haya quedado una fecha incompleta en el formulario.
 
@@ -150,25 +151,25 @@ La revisión comprobó que una reprogramación sin cambios conserva el historial
 
 Inicio lista los cobros de contado y en abonos con saldo pendiente. Ordena por fecha esperada ascendente y, cuando coinciden fechas, por fecha de venta e identificador. Muestra cliente, modalidad, saldo y el importe esperado de los cobros que lo tienen registrado. Señala los cobros vencidos y los que vencen hoy con la fecha de negocio de Ciudad de México. Al abrir un cobro, el detalle distingue la fecha esperada de las fechas en que se recibieron pagos. Al volver a Inicio se consultan de nuevo los vencimientos vigentes y los abonos efectivos.
 
-Pytest comprobó el orden de los cobros vencidos, de hoy y futuros, la exclusión de ventas liquidadas, la reprogramación, una corrección que recalculó el saldo y el regreso a cartera al reabrir una venta. En la app de Windows se verificó que el cobro vencido aparece antes de uno futuro, que la lista muestra el importe esperado y que se puede abrir el detalle y volver a cobros. Mediante eventos de Flet también se verificó el estado vacío y la actualización de la lista después de liquidar una venta. La validación en Android e iOS corresponde a T-013.
+Pytest comprobó el orden de los cobros vencidos, de hoy y futuros, la exclusión de ventas liquidadas, la reprogramación, una corrección que recalculó el saldo y el regreso a cartera al reabrir una venta. En la app de Windows se verificó que el cobro vencido aparece antes de uno futuro, que la lista muestra el importe esperado y que se puede abrir el detalle y volver a cobros. Mediante eventos de Flet también se verificó el estado vacío y la actualización de la lista después de liquidar una venta.
 
 ## Estadísticas por periodo · T-011
 
-Desde Inicio → Estadísticas se pueden editar ambas fechas y abrir el cálculo de cada indicador con sus operaciones. El inicio se sugiere con la fecha más antigua de venta, compra o gasto. El fin sugerido es hoy, o la fecha inicial si todos los registros tienen fecha futura. Los gastos se desglosan en compras pagadas, envío y otros gastos. El costo vendido identifica las asignaciones provisionales que quedaron registradas en la venta. Por cobrar incluye todas las ventas abiertas.
+En Estadísticas, accesible desde el menú inferior, se pueden editar ambas fechas y abrir el cálculo de cada indicador con sus operaciones. El inicio se sugiere con la fecha más antigua de venta, compra o gasto. El fin sugerido es hoy, o la fecha inicial si todos los registros tienen fecha futura. Los gastos se desglosan en compras pagadas, envío y otros gastos. El costo vendido identifica las asignaciones provisionales que quedaron registradas en la venta. Por cobrar incluye todas las ventas abiertas.
 
 Pytest reprodujo el ejemplo del periodo con ventas de $600, cobros de $200, $450 por cobrar, gastos de $410, costo vendido de $260, ganancia bruta de $340 y resultado después de gastos de −$70. También verificó el recálculo del periodo original tras un ajuste en diciembre, una corrección de pago que cambió el mes del cobro, la conservación del costo provisional y los importes acumulados por encima del rango entero de SQLite.
 
-En la app de escritorio de Windows se abrió Estadísticas, se visualizó el periodo sugerido y se consultó el detalle del cobro de $200. Mediante eventos de Flet se verificaron el desglose de envío, la marca de costo provisional, el rechazo de fechas invertidas y el recálculo al seleccionar un solo día. La validación en Android e iOS corresponde a T-013.
+En la app de escritorio de Windows se abrió Estadísticas, se visualizó el periodo sugerido y se consultó el detalle del cobro de $200. Mediante eventos de Flet se verificaron el desglose de envío, la marca de costo provisional, el rechazo de fechas invertidas y el recálculo al seleccionar un solo día.
 
 ## Excel y respaldos · T-012
 
 La exportación usa los datos del periodo mostrado en Estadísticas. **Resumen** incluye las fechas y los siete indicadores con su cálculo. **Detalle** incluye fecha, tipo, referencia, descripción e importes. Al filtrar por indicador, la suma de su importe aplicado corresponde al total de Resumen. El desglose identifica el envío y los costos provisionales. Los importes que superan la precisión numérica de Excel se guardan como texto decimal exacto. La dependencia de ejecución XlsxWriter 3.3.5 se fija en `uv.lock` y se distribuye como un paquete Python sin extensiones nativas. [Distribución de XlsxWriter](https://pypi.org/project/xlsxwriter/3.3.5/#files)
 
-En Inicio → Respaldos se puede guardar una copia, elegir un archivo para restaurar y descargar la copia anterior. El selector móvil recibe el contenido del archivo. En escritorio se elige la carpeta y se conserva cualquier archivo con el mismo nombre mediante un sufijo en la nueva descarga. La validación y la copia SQLite se ejecutan fuera del hilo de interfaz. [Selector de archivos de Flet](https://flet.dev/docs/services/filepicker/)
+En Respaldos, accesible desde el menú inferior, se puede guardar una copia, elegir un archivo para restaurar y descargar la copia anterior. El selector móvil recibe el contenido del archivo. En escritorio se elige la carpeta y se conserva cualquier archivo con el mismo nombre mediante un sufijo en la nueva descarga. La validación y la copia SQLite se ejecutan fuera del hilo de interfaz. [Selector de archivos de Flet](https://flet.dev/docs/services/filepicker/)
 
 En Windows se abrió el archivo generado en Microsoft Excel y se comprobaron las dos hojas y los importes de $500 en ventas y $200 cobrados. En la app de escritorio se eligió un respaldo desde el selector nativo, se confirmó el reemplazo y se reabrieron la base restaurada y la copia anterior. Mediante eventos de Flet se comprobó también que cancelar conserva los datos. Pytest verificó el cuadre de cada indicador con su detalle, la omisión del teléfono, la migración de una copia v1, la recuperación de historiales, el rechazo de archivos incompatibles y la conservación de la base ante un bloqueo de escritura.
 
-La preparación de dependencias para Android incluyó XlsxWriter en las tres arquitecturas. El intento de empaquetado en Windows quedó sin APK. La compilación y la ejecución de estos flujos en Android e iOS quedan para T-013.
+Durante T-012, la preparación de dependencias de Android incluyó XlsxWriter en las tres arquitecturas y el intento de empaquetado quedó sin APK. T-013A generó el APK de emulador y verificó estos flujos sin conexión. La verificación de exportación y restauración en iOS corresponde a T-013C.
 
 ## Circuito móvil sin conexión · T-013
 
@@ -182,7 +183,9 @@ Instalar una compilación del MVP que incluya T-015 en un dispositivo de prueba 
 
 En Windows se verificaron con una base temporal los importes del circuito, los costos FIFO y provisional, el historial de pagos y ajustes, el XLSX y la restauración.
 
-**Avance en Android.** Se compiló e instaló un APK de depuración del MVP con Python 3.12 en el emulador Android 15 (API 35, x86_64). El emulador tenía modo avión activo y ADB informó `Active default network: none`. Con la interfaz se verificaron Próximos cobros vacío, el menú `…`, el destino Ventas y los accesos visibles con dos anchos. Se registraron un producto con dos unidades iniciales, una clienta sin teléfono y una venta de contado de $200 con $50 iniciales. Inicio mostró el saldo esperado de $150.
+### Android · T-013A
+
+Se compiló e instaló un APK de depuración del MVP con Python 3.12 en el emulador Android 15 (API 35, x86_64). El emulador tenía modo avión activo y ADB informó `Active default network: none`. Con la interfaz se verificaron Próximos cobros vacío, el menú `…`, el destino Ventas y los accesos visibles con dos anchos. Se registraron un producto con dos unidades iniciales, una clienta sin teléfono y una venta de contado de $200 con $50 iniciales. Inicio mostró el saldo esperado de $150.
 
 El reinicio conservó la venta y su saldo. El XLSX guardado mediante el selector nativo tiene Resumen y Detalle con $200 en ventas, $50 cobrados y $150 por cobrar. También se guardó un respaldo, se rechazó el XLSX como archivo incompatible y se comprobó que cancelar conservaba una clienta agregada después. Confirmar la restauración recuperó la venta y el pago, retiró ese registro adicional de la base activa y permitió exportar la copia anterior. Ambas copias pasaron `PRAGMA quick_check`.
 
@@ -190,7 +193,30 @@ También se reprogramó el cobro, se pasó la venta a abonos con un total de $22
 
 Al perder la conexión ADB con el primer emulador, se reprodujeron los movimientos posteriores al primer respaldo en una copia de escritorio y se restauró esa base ficticia en un segundo arranque del emulador sin red. El XLSX de ese arranque mostró $1,020 en ventas, $70 cobrados, $950 por cobrar, $370 en gastos, $560 de costo vendido, $460 de ganancia bruta y $90 de ganancia después de gastos. El detalle mostró los $30 de envío por separado y el costo provisional original de $200. El SHA-256 del APK fue `fa66f6f7ff19726190f67d896b1cf0d2f3f0599ed67e67ff2351b508fc34a35a`.
 
-**Avance en iOS.** La rama temporal `verify/t013-ios` compiló el MVP, lo instaló en un iPhone 17 Pro simulado y realizó dos arranques en frío. La base SQLite llegó al esquema 4, pasó `PRAGMA quick_check` y conservó un registro ficticio insertado entre arranques. La captura mostró Próximos cobros y el menú inferior con `…`. Esta ejecución mantuvo la red del entorno de simulación disponible. Quedan pendientes el aislamiento de red y el recorrido interactivo completo, incluidos los selectores nativos de exportación y restauración. [Ejecución y capturas](https://github.com/joseantoniogahez/alessa-app/actions/runs/47590504241)
+### Compilación y arranque en iOS · T-013B
+
+La rama temporal `verify/t013-ios` compiló el MVP, lo instaló en un iPhone 17 Pro simulado y realizó dos arranques en frío. La base SQLite llegó al esquema 4, pasó `PRAGMA quick_check` y conservó un registro ficticio insertado entre arranques. La captura mostró Próximos cobros y el menú inferior con `…`. Esta ejecución mantuvo la red del entorno de simulación disponible. [Ejecución y capturas](https://github.com/joseantoniogahez/alessa-app/actions/runs/47590504241)
+
+### Recorrido sin conexión en iOS · T-013C
+
+Aplazado durante el piloto en Android. El proyecto carece por ahora de acceso a un iPhone o a un entorno iOS con la red aislada. Este recorrido incluye los selectores nativos de exportación y restauración, además del resto del circuito descrito arriba. Antes de probar con datos reales en iOS, queda por comprobar la exclusión de la base de los respaldos automáticos del sistema.
+
+## Preparación del piloto Android
+
+El APK de T-013A contiene únicamente `x86_64`. Para el piloto se genera `build/pilot-android/app-debug.apk` con `arm64-v8a`, identificador `com.flet.alessa`, versión `0.1.0` y Android API 24 como mínimo. La configuración de Flet declara `allowBackup = false` y `fullBackupContent = false` para excluir a Alessa de las copias automáticas de Android en la nube. El respaldo manual de la app usa SQLite. [Configuración de manifiesto en Flet](https://flet.dev/docs/publish/android/#application-attributes) · [Respaldo automático en Android](https://developer.android.com/identity/data/autobackup#EnablingAutoBackup)
+
+Se comprobó la firma de depuración con `apksigner` y se verificaron ambos atributos en el manifiesto del APK final con `aapt`. El SHA-256 del archivo generado es `fae8d8fc52240ab6531d8cf9f8f503780cad0900047b6ee1814808105fe49654`. La instalación y el recorrido en un teléfono físico quedan para el piloto.
+
+Con el entorno Android descrito en T-001A, se puede reproducir el APK de depuración desde la raíz:
+
+```text
+uv run --locked flet build apk --yes --python-version 3.12 --arch arm64-v8a --flutter-build-args=--debug --output build/pilot-android
+```
+
+## Observaciones de revisión para la siguiente etapa
+
+- **Respaldo anterior.** En una prueba con una base temporal, un bloqueo impidió restaurar y se conservaron los datos activos. El intento sí sustituyó la copia anterior interna con una nueva captura de la base activa. Si se necesita conservar la copia de una restauración previa, exportarla antes de intentar otra restauración.
+- **Captura retroactiva y FIFO.** Una venta fechada el 4 de diciembre usó una unidad de $90 de una compra fechada el 5 de diciembre que ya estaba capturada. La asignación usa los lotes disponibles al capturar y ordena por fecha de ingreso. Queda por decidir si, al registrar operaciones retroactivas, la fecha de venta debe limitar qué lotes se pueden costear. La elección cambia el costo y la ganancia del periodo.
 
 ## Verificación de persistencia · T-002
 
