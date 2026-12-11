@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manual de usuario · Alessa</title>
+  <link rel="stylesheet" href="manual.css">
+</head>
+<body id="arriba">
+  <a class="skip" href="#contenido">Saltar al manual</a>
+  <header class="hero">
+    <div class="wrap">
+      <p class="brand">Alessa</p>
+      <h1>Manual de usuario</h1>
+      <p>Una guía para vendedoras independientes que llevan sus productos, ventas y cobros en Alessa.</p>
+      <p class="note">Las pantallas se capturaron en Windows con datos ficticios. El menú se acomoda al ancho de la pantalla y el selector de archivos puede verse distinto en tu teléfono.</p>
+    </div>
+  </header>
+  <div class="wrap layout">
+    <nav aria-label="En este manual">
+      <p>En este manual</p>
+      <a href="#inicio">Inicio y navegación</a>
+      <a href="#catalogo">Productos y clientes</a>
+      <a href="#compras">Compras y gastos</a>
+      <a href="#ventas">Ventas y faltantes</a>
+      <a href="#cobros">Cobros y ajustes</a>
+      <a href="#cancelaciones">Cancelaciones</a>
+      <a href="#estadisticas">Estadísticas y Excel</a>
+      <a href="#respaldos">Respaldos y restauración</a>
+    </nav>
+    <main id="contenido" tabindex="-1">
+      <section id="inicio">
+        <h2>Inicio y navegación</h2>
+        <p>Al abrir Alessa verás <strong>Próximos cobros</strong>. Toca un registro para abrir la venta y revisar el saldo. La lista se ordena por fecha de cobro y te permite distinguir los cobros vencidos.</p>
+        <p>Usa el menú inferior para cambiar de sección. Si falta un acceso, abre <strong>…</strong> (Más opciones). En las capturas, toca o haz clic para ver la imagen a tamaño completo.</p>
+        <div class="gallery">
+          <figure>
+            <a href="capturas/01-inicio.png"><img src="capturas/01-inicio.png" alt="Inicio con el cobro pendiente de Lucia Ejemplo"></a>
+            <figcaption>Inicio muestra el saldo y la fecha del próximo cobro.</figcaption>
+          </figure>
+          <figure>
+            <a href="capturas/00-menu.png"><img src="capturas/00-menu.png" alt="Menú de más opciones con Gastos, Estadísticas y Respaldos"></a>
+            <figcaption>El botón de tres puntos reúne los accesos que no caben.</figcaption>
+          </figure>
+        </div>
+        <p class="tip">Para seguir el ejemplo, registra primero un producto y una clienta. Las fechas de los formularios se escriben como <strong>AAAA-MM-DD</strong> y los importes están en pesos mexicanos.</p>
+      </section>
+
+      <section id="catalogo">
+        <h2>Productos y clientes</h2>
+        <h3>Agrega un producto</h3>
+        <ol>
+          <li>Abre <strong>Productos</strong> y elige <strong>Agregar producto</strong>.</li>
+          <li>Escribe un nombre único. Incluye la presentación si vendes varias, por ejemplo, <strong>Brisa Floral 50 ml</strong>.</li>
+          <li>Captura los precios sugeridos de contado y en abonos. En el ejemplo son $300 y $360.</li>
+          <li>Si ya tienes mercancía, indica las <strong>Unidades iniciales</strong> y su costo por unidad. En el ejemplo hay una unidad que costó $140. Pulsa <strong>Guardar</strong>.</li>
+        </ol>
+        <p>Desde la ficha del producto, usa <strong>Editar</strong> para cambiar el nombre o los precios sugeridos y <strong>Movimientos</strong> para ver las entradas y salidas.</p>
+        <div class="gallery">
+          <figure>
+            <a href="capturas/02-producto.png"><img loading="lazy" src="capturas/02-producto.png" alt="Formulario de producto con nombre, precios y costo inicial"></a>
+            <figcaption>Alta de Brisa Floral 50 ml con una unidad inicial.</figcaption>
+          </figure>
+          <figure>
+            <a href="capturas/03-movimientos.png"><img loading="lazy" src="capturas/03-movimientos.png" alt="Movimientos del producto con una unidad de inventario inicial"></a>
+            <figcaption>El inventario inicial queda registrado en Movimientos.</figcaption>
+          </figure>
+        </div>
+        <h3>Agrega una clienta o cliente</h3>
+        <p>En <strong>Clientes → Agregar cliente</strong>, escribe el nombre y, si quieres, añade un teléfono. Pulsa <strong>Guardar</strong>. Podrás elegir a esa persona al registrar una venta.</p>
+        <figure>
+          <a href="capturas/04-cliente.png"><img loading="lazy" src="capturas/04-cliente.png" alt="Formulario de cliente con el nombre ficticio y el teléfono opcional vacío"></a>
+          <figcaption>Registro de Lucia Ejemplo, sin teléfono.</figcaption>
+        </figure>
+      </section>
+
+      <section id="compras">
+        <h2>Compras y gastos</h2>
+        <h3>Registra mercancía recibida y pagada</h3>
+        <ol>
+          <li>Ve a <strong>Compras → Registrar compra</strong> e indica las fechas de recepción y pago.</li>
+          <li>Elige el producto, las unidades recibidas y su costo unitario. En el ejemplo son dos unidades de $150 cada una. Usa <strong>Agregar partida</strong> para incluir otro producto.</li>
+          <li>Si pagaste envío por la compra, escribe su importe en <strong>Envío de la compra</strong> y pulsa <strong>Guardar</strong>. Alessa registra ese importe como gasto de envío por separado.</li>
+        </ol>
+        <div class="gallery">
+          <figure>
+            <a href="capturas/05-compra.png"><img loading="lazy" src="capturas/05-compra.png" alt="Formulario de compra con dos unidades a 150 pesos cada una"></a>
+            <figcaption>Las fechas y el costo por unidad se capturan en Compras.</figcaption>
+          </figure>
+          <figure>
+            <a href="capturas/06-compras.png"><img loading="lazy" src="capturas/06-compras.png" alt="Lista de Compras con el registro pagado de Brisa Floral de 50 ml"></a>
+            <figcaption>La compra guardada aparece como Pagada.</figcaption>
+          </figure>
+        </div>
+        <h3>Registra otro gasto</h3>
+        <p>Abre <strong>Gastos → Registrar gasto</strong>. Captura el nombre, el importe y la fecha de pago. Marca <strong>Es un envío</strong> si corresponde y pulsa <strong>Guardar</strong>. Si ya capturaste el envío en Compras, ese gasto ya está registrado.</p>
+        <figure>
+          <a href="capturas/07-gasto.png"><img loading="lazy" src="capturas/07-gasto.png" alt="Formulario de gasto con 20 pesos de bolsas de regalo"></a>
+          <figcaption>Bolsas de regalo se registra como un gasto de $20.</figcaption>
+        </figure>
+      </section>
+
+      <section id="ventas">
+        <h2>Ventas y faltantes</h2>
+        <ol>
+          <li>Entra a <strong>Ventas → Registrar venta</strong>. Selecciona el cliente, la <strong>Modalidad</strong> y la fecha de venta.</li>
+          <li>Elige el producto y la cantidad. Revisa el precio sugerido y cámbialo si acordaste otro. Usa <strong>Agregar partida</strong> para incluir más productos.</li>
+          <li>Captura lo que ya recibiste en <strong>Pago inicial</strong> y su fecha. Deja el importe en cero si aún no has cobrado.</li>
+          <li>Si queda saldo, revisa la fecha de cobro. En <strong>Contado</strong> se sugiere hoy y se puede cambiar. En <strong>Abonos</strong>, escribe la fecha del próximo abono y, si lo acordaron, su importe esperado.</li>
+          <li>Desplázate hasta <strong>Guardar</strong>. Si queda saldo, la venta aparecerá en <strong>Próximos cobros</strong>.</li>
+        </ol>
+        <div class="gallery">
+          <figure>
+            <a href="capturas/08-venta.png"><img loading="lazy" src="capturas/08-venta.png" alt="Parte superior del formulario de venta con modalidad Abonos y Brisa Floral seleccionado"></a>
+            <figcaption>Selecciona el cliente, modalidad y productos de la venta.</figcaption>
+          </figure>
+          <figure>
+            <a href="capturas/09-venta-pago.png"><img loading="lazy" src="capturas/09-venta-pago.png" alt="Parte inferior de la venta con pago inicial y fecha del próximo abono"></a>
+            <figcaption>En una venta de $360 con un pago inicial de $100 quedan $260 por cobrar.</figcaption>
+          </figure>
+        </div>
+        <h3>Si Alessa avisa que faltan unidades</h3>
+        <p>Puedes guardar la venta. En el detalle, las unidades sin costo aparecen con <strong>Costo pendiente</strong>. Cuando exista una compra recibida y pagada, usa <strong>Compras → Confirmar compra</strong> para capturar las fechas y el costo reales. Si ya registraste la compra, busca <strong>Vincular compra registrada</strong> en el detalle de la venta.</p>
+        <p>Si ya vinculaste parte de las unidades faltantes, registra la nueva compra en <strong>Compras → Registrar compra</strong> y vincula su lote desde el detalle de la venta.</p>
+        <p class="tip">Una recepción en la fecha de venta o antes puede aportar costo a esa venta. Si recibiste después, la compra repone existencias y el costo de esa venta sigue pendiente.</p>
+        <figure>
+          <a href="capturas/16-faltante.png"><img loading="lazy" src="capturas/16-faltante.png" alt="Formulario de venta con advertencia de una unidad faltante"></a>
+          <figcaption>Alessa avisa del faltante antes de guardar la venta.</figcaption>
+        </figure>
+      </section>
+
+      <section id="cobros">
+        <h2>Cobros y ajustes</h2>
+        <ol>
+          <li>Abre la venta desde <strong>Inicio → Próximos cobros</strong> o desde <strong>Ventas</strong> y elige <strong>Registrar pago</strong>.</li>
+          <li>Captura el importe que recibiste y la fecha en que lo recibiste. El pago puede cubrir parte o todo el saldo.</li>
+          <li>Si queda saldo, escribe la <strong>Nueva fecha de cobro</strong>. Puedes indicar el importe esperado. Pulsa <strong>Guardar</strong> y revisa el saldo en el detalle.</li>
+        </ol>
+        <div class="gallery">
+          <figure>
+            <a href="capturas/10-pago.png"><img loading="lazy" src="capturas/10-pago.png" alt="Formulario de pago por 80 pesos sobre un saldo pendiente de 260 pesos"></a>
+            <figcaption>Al registrar $80 de los $260 pendientes, quedan $180 por cobrar.</figcaption>
+          </figure>
+          <figure>
+            <a href="capturas/11-detalle.png"><img loading="lazy" src="capturas/11-detalle.png" alt="Detalle de venta con el total, el saldo y los pagos registrados"></a>
+            <figcaption>El detalle reúne el saldo, el próximo cobro y el historial.</figcaption>
+          </figure>
+        </div>
+        <dl>
+          <dt>Reprogramar cobro</dt>
+          <dd>Cambia la fecha acordada desde el detalle. El saldo cambia al registrar un pago o un ajuste del total.</dd>
+          <dt>Corregir pago</dt>
+          <dd>En <strong>Pagos</strong>, selecciona <strong>Corregir pago</strong> junto a la captura que quieres corregir. Guarda el importe y la fecha correctos. Alessa conserva la captura original.</dd>
+          <dt>Ajustar total</dt>
+          <dd>En el detalle, escribe el nuevo total y el motivo. Para pasar de contado a abonos, marca <strong>Pasar a abonos por demora</strong> y captura el total acordado. Los pagos se conservan y el total debe cubrir lo ya cobrado. Si el ajuste o la corrección reabre una venta liquidada, indica la nueva fecha de cobro.</dd>
+        </dl>
+        <figure>
+          <a href="capturas/17-ajuste.png"><img loading="lazy" src="capturas/17-ajuste.png" alt="Formulario Ajustar total con el nuevo monto, el motivo y la opción Pasar a abonos por demora"></a>
+          <figcaption>En otro ejemplo, se acuerda cambiar a abonos con un nuevo total de $1,440.</figcaption>
+        </figure>
+      </section>
+
+      <section id="cancelaciones">
+        <h2>Cancelaciones</h2>
+        <h3>Cancela una venta y registra la devolución del dinero</h3>
+        <ol>
+          <li>Abre <strong>Detalle de venta → Cancelar venta</strong>. Escribe la fecha y el motivo.</li>
+          <li>Si ya devolviste el dinero, marca la casilla para registrar el reembolso y escribe la fecha en que lo devolviste. Si lo devuelves después, usa <strong>Registrar reembolso</strong> desde el detalle de la venta cancelada.</li>
+          <li>Pulsa <strong>Guardar</strong>. La cancelación cierra los cobros pendientes, revierte la salida de inventario y conserva el historial.</li>
+        </ol>
+        <figure>
+          <a href="capturas/12-cancelar.png"><img loading="lazy" src="capturas/12-cancelar.png" alt="Formulario de cancelación con motivo y casilla para registrar el reembolso"></a>
+          <figcaption>La casilla registra la devolución de lo cobrado, por $180 en el ejemplo.</figcaption>
+        </figure>
+        <h3>Cancela o restaura una compra disponible para ese cambio</h3>
+        <p>Desde <strong>Compras</strong>, abre <strong>Cancelar compra</strong> o <strong>Restaurar compra</strong>. Escribe la fecha y el motivo. Para una compra pagada, confirma si el desembolso se anuló o recuperaste el importe al cancelar, o si volvió a quedar pagado al restaurar.</p>
+        <p>Las compras con unidades vendidas, costeadas o aplicadas a faltantes, o con envío asociado, muestran su dependencia y quedan fuera de este flujo.</p>
+      </section>
+
+      <section id="estadisticas">
+        <h2>Estadísticas y Excel</h2>
+        <ol>
+          <li>Abre <strong>Estadísticas</strong> y captura las fechas de inicio y fin. Selecciona <strong>Consultar periodo</strong>.</li>
+          <li>Toca un indicador para ver cómo se calcula y qué operaciones lo componen. <strong>Por cobrar</strong> muestra el saldo de todas las ventas abiertas.</li>
+          <li>Usa <strong>Exportar periodo a Excel</strong> y guarda el archivo en una ubicación privada. Las hojas <strong>Resumen</strong> y <strong>Detalle</strong> sirven para consultar y revisar tus cifras.</li>
+        </ol>
+        <figure>
+          <a href="capturas/13-estadisticas.png"><img loading="lazy" src="capturas/13-estadisticas.png" alt="Estadísticas con las fechas del periodo y el botón Exportar periodo a Excel"></a>
+          <figcaption>El botón de exportación usa el periodo consultado.</figcaption>
+        </figure>
+      </section>
+
+      <section id="respaldos">
+        <h2>Respaldos y restauración</h2>
+        <h3>Guarda una copia de tus datos</h3>
+        <p>Abre <strong>Respaldos → Guardar respaldo SQLite</strong> y elige dónde guardarlo. Conserva una copia en una ubicación privada fuera del dispositivo. Usa el archivo SQLite para recuperar los datos e historiales de Alessa.</p>
+        <h3>Recupera una copia</h3>
+        <ol>
+          <li>En <strong>Respaldos</strong>, selecciona <strong>Elegir respaldo para restaurar</strong> y abre el archivo SQLite.</li>
+          <li>Cuando Alessa valide el archivo, revisa el nombre y confirma con <strong>Restaurar</strong>. La copia reemplaza los datos activos del dispositivo.</li>
+          <li>Abre <strong>Guardar copia anterior</strong> para exportar los datos que estaban antes del reemplazo. Si quieres conservar esa copia, expórtala antes de intentar otra restauración.</li>
+        </ol>
+        <div class="gallery">
+          <figure>
+            <a href="capturas/14-respaldos.png"><img loading="lazy" src="capturas/14-respaldos.png" alt="Pantalla de Respaldos con botones para guardar y elegir una copia SQLite"></a>
+            <figcaption>Desde Respaldos puedes guardar o elegir una copia SQLite.</figcaption>
+          </figure>
+          <figure>
+            <a href="capturas/15-restaurar.png"><img loading="lazy" src="capturas/15-restaurar.png" alt="Confirmación de restauración que informa que se reemplazarán los datos actuales"></a>
+            <figcaption>La restauración requiere confirmar el reemplazo de los datos.</figcaption>
+          </figure>
+        </div>
+      </section>
+    </main>
+  </div>
+  <footer class="wrap"><a href="#arriba">Volver al inicio del manual ↑</a></footer>
+</body>
+</html>

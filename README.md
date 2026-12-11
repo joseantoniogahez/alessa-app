@@ -10,6 +10,7 @@ Los precios predeterminados de contado y en abonos se pueden modificar al regist
 
 ## Documentación
 
+- [Manual de usuario ilustrado](docs/manual/index.html)
 - [Reglas técnicas de desarrollo](docs/technical-rules.md)
 - [Resumen de producto](docs/product-brief.md)
 - [Proceso Spec-Driven Development](docs/spec-driven-development.md)
