@@ -57,22 +57,77 @@ class PurchasesView:
         async def confirm(_event: ft.Event) -> None:
             self.purchase_form(purchase)
 
-        if purchase.dates is None:
-            heading = f"Por confirmar · {purchase.created_on:%d/%m/%Y}"
-        else:
-            heading = f"Pagada · {purchase.dates.paid_on:%d/%m/%Y}"
+        async def change_status(_event: ft.Event) -> None:
+            self.status_form(purchase)
+
+        heading = self.purchase_heading(purchase)
         entries: list[ft.Control] = [ft.Text(heading, theme_style=ft.TextThemeStyle.TITLE_MEDIUM)]
-        if purchase.dates is not None and purchase.dates.received_on != purchase.dates.paid_on:
+        if purchase.dates is not None:
             entries.append(ft.Text(f"Recibida el {purchase.dates.received_on:%d/%m/%Y}"))
-        entries.extend(
-            ft.Text(
-                f"{line.product_name} · {line.details.quantity} × ${from_minor_units(line.details.unit_cost_minor)}"
-            )
-            for line in purchase.lines
-        )
-        if purchase.dates is None:
+        entries.extend(self.purchase_lines(purchase))
+        for event in purchase.events:
+            label = "Cancelada" if event.kind == "cancel" else "Restaurada"
+            entries.append(ft.Text(f"{label} el {event.on:%d/%m/%Y} · {event.reason}"))
+        if purchase.can_confirm:
             entries.append(ft.TextButton("Confirmar compra", on_click=confirm))
+        if purchase.cancelled:
+            entries.append(ft.TextButton("Restaurar compra", on_click=change_status))
+        elif purchase.dependency:
+            entries.append(ft.Text(purchase.dependency))
+        elif not purchase.source_cancelled or purchase.dates is not None:
+            entries.append(ft.TextButton("Cancelar compra", on_click=change_status))
         return ft.Card(ft.Container(ft.Column(entries, spacing=4), padding=16))
+
+    @staticmethod
+    def purchase_lines(purchase: StoredPurchase) -> list[ft.Control]:
+        rows: list[ft.Control] = []
+        for line in purchase.lines:
+            if purchase.dates is not None:
+                detail = f"{line.details.quantity} × ${from_minor_units(line.details.unit_cost_minor)}"
+            else:
+                pending = line.pending_quantity if line.pending_quantity is not None else line.details.quantity
+                state = f"{pending} con costo pendiente" if pending else "Costo vinculado en la venta"
+                detail = f"{line.details.quantity} unidades · {state}"
+            rows.append(ft.Text(f"{line.product_name} · {detail}"))
+            if line.prior_unit_cost_minor is not None:
+                rows.append(ft.Text(f"Costo histórico ${from_minor_units(line.prior_unit_cost_minor)} por unidad"))
+        return rows
+
+    @staticmethod
+    def purchase_heading(purchase: StoredPurchase) -> str:
+        if purchase.cancelled:
+            return f"Cancelada · {purchase.events[-1].on:%d/%m/%Y}"
+        if purchase.source_cancelled and purchase.dates is None:
+            return "Venta de origen cancelada"
+        if purchase.dates is None:
+            label = "Por confirmar" if purchase.can_confirm else "Compras vinculadas"
+            return f"{label} · {purchase.created_on:%d/%m/%Y}"
+        return f"Pagada · {purchase.dates.paid_on:%d/%m/%Y}"
+
+    def status_form(self, purchase: StoredPurchase) -> None:
+        key = str(uuid4())
+        restoring = purchase.cancelled
+        title = "Restaurar compra" if restoring else "Cancelar compra"
+        on = date_field("Fecha del cambio", self.purchases.today())
+        reason = ft.TextField(label="Motivo")
+        confirmation = ft.Checkbox(
+            label=(
+                "Confirmo que el importe de compra volvió a quedar pagado"
+                if restoring
+                else "Confirmo que el desembolso se anuló o recuperé ese importe"
+            )
+        )
+
+        def save() -> None:
+            if purchase.dates is not None and not confirmation.value:
+                raise ValueError("Confirma el movimiento de efectivo y su fecha.")
+            update = self.purchases.restore_purchase if restoring else self.purchases.cancel_purchase
+            update(key, purchase.id, read_date(on), reason.value or "", expected_paid=purchase.dates is not None)
+
+        fields: list[ft.Control] = [on, reason]
+        if purchase.dates is not None:
+            fields.append(confirmation)
+        self.screen.form(title, fields, save, self.show_purchases)
 
     async def new_purchase(self, _event: ft.Event) -> None:
         self.purchase_form()
@@ -89,10 +144,13 @@ class PurchasesView:
         if purchase is None:
             fields.extend(self.new_lines_form(line_fields))
         else:
-            costs = {
-                line.id: amount_field("Costo unitario (MXN)", line.details.unit_cost_minor) for line in purchase.lines
-            }
-            fields.append(ft.Text("Confirma solo si esta compra se recibió y se pagó."))
+            costs = {line.id: amount_field("Costo real por unidad (MXN)") for line in purchase.lines}
+            fields.append(
+                ft.Text(
+                    "Confirma solo si recibiste y pagaste esta compra. Una recepción posterior a la "
+                    "venta repone existencias y deja el costo de esa venta pendiente."
+                )
+            )
             for line in purchase.lines:
                 fields.extend([ft.Text(f"{line.details.quantity} × {line.product_name}"), costs[line.id]])
 

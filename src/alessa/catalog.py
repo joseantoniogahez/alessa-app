@@ -100,20 +100,18 @@ class Catalog:
             raise DuplicateProductNameError("Ya existe un producto con ese nombre.") from error
 
     def products(self) -> list[Product]:
-        with closing(connect(self._path)) as connection:
-            rows = connection.execute(
-                """
-                SELECT p.*, COALESCE(SUM(m.quantity_delta), 0) AS stock
-                FROM product AS p LEFT JOIN inventory_movement AS m ON m.product_id = p.id
-                GROUP BY p.id
-                ORDER BY p.name_key, p.id
-                """
-            ).fetchall()
+        with closing(connect(self._path)) as connection, connection:
+            connection.execute("BEGIN")
+            rows = connection.execute("SELECT * FROM product ORDER BY name_key, id").fetchall()
+            stock: dict[str, int] = {}
+            for movement in connection.execute("SELECT product_id, quantity_delta FROM inventory_movement"):
+                product_id = movement["product_id"]
+                stock[product_id] = stock.get(product_id, 0) + movement["quantity_delta"]
         return [
             Product(
                 row["id"],
                 ProductDetails(row["name"], row["cash_minor"], row["installments_minor"]),
-                row["stock"],
+                stock.get(row["id"], 0),
             )
             for row in rows
         ]
@@ -122,8 +120,12 @@ class Catalog:
         with closing(connect(self._path)) as connection:
             rows = connection.execute(
                 """
-                SELECT kind, quantity_delta, occurred_on FROM inventory_movement
-                WHERE product_id = ? ORDER BY occurred_on DESC, recorded_at DESC, id
+                SELECT COALESCE(e.kind, CASE WHEN r.cancelled_sale_id IS NOT NULL
+                                            THEN 'sale_cancellation' ELSE m.kind END) AS kind,
+                       m.quantity_delta, m.occurred_on FROM inventory_movement AS m
+                LEFT JOIN inventory_movement_reversal AS r ON r.movement_id = m.id
+                LEFT JOIN purchase_event AS e ON e.id = r.purchase_event_id
+                WHERE m.product_id = ? ORDER BY m.occurred_on DESC, m.recorded_at DESC, m.rowid DESC
                 """,
                 (product_id,),
             ).fetchall()

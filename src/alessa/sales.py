@@ -10,8 +10,9 @@ from alessa.database import connect, initialize, record_operation
 from alessa.domain.catalog import SQLITE_MAX_INTEGER
 from alessa.domain.dates import audit_timestamp, business_today
 from alessa.domain.finance.balances import SaleBalance
-from alessa.domain.finance.sales import adjusted_balance, corrected_balance
-from alessa.domain.sales import FifoLot, SaleDraft, SaleLine, SaleMode, allocate_fifo
+from alessa.domain.finance.sales import adjusted_balance, corrected_balance, initial_due_date
+from alessa.domain.sales import SaleDraft, SaleLine, SaleMode, allocate_fifo
+from alessa.inventory import available_lots, record_shortage_use, registered_stock, reverse_movements
 
 
 @dataclass(frozen=True, slots=True)
@@ -21,6 +22,7 @@ class RecordedSale:
     sold_on: date
     total_minor: int
     shortages: tuple[tuple[str, int], ...]
+    cancelled: bool
 
 
 @dataclass(frozen=True, slots=True)
@@ -76,6 +78,29 @@ class PriceAdjustment:
     created_at: datetime
     previous_mode: SaleMode
     new_mode: SaleMode
+    delta_minor: int
+
+
+@dataclass(frozen=True, slots=True)
+class SaleCancellation:
+    on: date
+    reason: str
+    total_minor: int
+    created_at: datetime
+    refunded_on: date | None
+    refund_minor: int
+    refund_due_minor: int
+
+
+@dataclass(frozen=True, slots=True)
+class SaleCost:
+    id: str
+    product: str
+    quantity: int
+    unit_cost_minor: int | None
+    prior_unit_cost_minor: int | None
+    revised_at: datetime | None
+    original_lot_on: date | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -89,6 +114,12 @@ class SaleDetail:
     payments: tuple[PaymentHistory, ...]
     schedule: tuple[ScheduleEntry, ...]
     adjustments: tuple[PriceAdjustment, ...]
+    costs: tuple[SaleCost, ...]
+    cancellation: SaleCancellation | None
+
+    @property
+    def outstanding_minor(self) -> int:
+        return 0 if self.cancellation else self.balance.outstanding_minor
 
     @property
     def next_collection(self) -> CollectionDate | None:
@@ -103,6 +134,14 @@ class Sales:
 
     def today(self) -> date:
         return business_today(self._clock)
+
+    def available_on(self, product_ids: set[str], sold_on: date) -> dict[str, int]:
+        with closing(connect(self._path)) as connection, connection:
+            connection.execute("BEGIN")
+            return {
+                product_id: sum(lot.available for lot in available_lots(connection, product_id, sold_on))
+                for product_id in product_ids
+            }
 
     def add_sale(self, key: str, draft: SaleDraft) -> str:
         def save(connection: sqlite3.Connection) -> str:
@@ -129,8 +168,9 @@ class Sales:
             provisional_id = str(uuid4())
             for position, line in enumerate(draft.lines):
                 line_id = self._save_line(connection, sale_id, position, line, draft.sold_on, timestamp)
-                self._allocate_line(connection, sale_id, line_id, line, provisional_id, now)
-            self._save_collection(connection, sale_id, draft, timestamp)
+                self._allocate_line(connection, sale_id, line_id, line, provisional_id, now, draft.sold_on)
+            record_shortage_use(connection, {line.product_id for line in draft.lines}, timestamp)
+            self._save_collection(connection, sale_id, draft, now)
             return sale_id
 
         return record_operation(self._path, key, "sale", save)
@@ -140,7 +180,9 @@ class Sales:
             connection.execute("BEGIN")
             rows = connection.execute(
                 """
-                SELECT s.id, s.sold_on, s.total_minor, c.name FROM sale AS s JOIN customer AS c ON c.id = s.customer_id
+                SELECT s.id, s.sold_on, s.total_minor, c.name, sc.sale_id IS NOT NULL AS cancelled
+                FROM sale AS s JOIN customer AS c ON c.id = s.customer_id
+                LEFT JOIN sale_cancellation AS sc ON sc.sale_id = s.id
                 WHERE ? IS NULL OR s.id = ?
                 ORDER BY s.sold_on DESC, s.created_at DESC, s.id
                 """,
@@ -153,6 +195,7 @@ class Sales:
                     date.fromisoformat(row["sold_on"]),
                     row["total_minor"],
                     self._shortages(connection, row["id"]),
+                    bool(row["cancelled"]),
                 )
                 for row in rows
             ]
@@ -160,7 +203,7 @@ class Sales:
     def detail(self, sale_id: str) -> SaleDetail:
         with closing(connect(self._path)) as connection, connection:
             connection.execute("BEGIN")
-            row, balance = self._collection_state(connection, sale_id)
+            row, balance = self._collection_state(connection, sale_id, include_cancelled=True)
             payments = connection.execute("SELECT * FROM payment WHERE sale_id = ? ORDER BY rowid", (sale_id,))
             schedules = connection.execute(
                 "SELECT * FROM receivable_schedule WHERE sale_id = ? ORDER BY rowid", (sale_id,)
@@ -192,9 +235,12 @@ class Sales:
                         datetime.fromisoformat(item["created_at"]),
                         item["previous_mode"],
                         item["new_mode"],
+                        item["delta_minor"],
                     )
                     for item in adjustments
                 ),
+                self._costs(connection, sale_id),
+                self._cancellation(connection, sale_id),
             )
 
     def receivables(self) -> list[Receivable]:
@@ -209,6 +255,7 @@ class Sales:
                     JOIN sale AS s ON s.id = r.sale_id
                     JOIN customer AS c ON c.id = s.customer_id
                     WHERE r.superseded_at IS NULL
+                      AND NOT EXISTS (SELECT 1 FROM sale_cancellation AS sc WHERE sc.sale_id = s.id)
                 )
                 SELECT * FROM scheduled WHERE outstanding_minor > 0 ORDER BY due_on, sold_on, id
                 """
@@ -340,14 +387,120 @@ class Sales:
 
         return record_operation(self._path, key, "sale_adjustment", save)
 
+    def cancel_sale(
+        self,
+        key: str,
+        sale_id: str,
+        cancelled_on: date,
+        reason: str,
+        refunded_on: date | None = None,
+        *,
+        expected_refund_minor: int | None = None,
+    ) -> str:
+        def save(connection: sqlite3.Connection) -> str:
+            row, balance = self._collection_state(connection, sale_id)
+            if cancelled_on.isoformat() < row["sold_on"]:
+                raise ValueError("La cancelación no puede ser anterior a la venta.")
+            if not reason.strip():
+                raise ValueError("Escribe el motivo de la cancelación.")
+            if expected_refund_minor is not None and expected_refund_minor != balance.paid_minor:
+                raise ValueError("Los pagos cambiaron. Abre el detalle y confirma el nuevo importe a reembolsar.")
+            timestamp = self._timestamp()
+            connection.execute(
+                "INSERT INTO sale_cancellation VALUES (?, ?, ?, ?, ?, ?)",
+                (sale_id, cancelled_on.isoformat(), balance.total_minor, balance.paid_minor, reason.strip(), timestamp),
+            )
+            if refunded_on is not None:
+                self._record_refund(connection, sale_id, balance.paid_minor, refunded_on)
+            self._replace_collection(connection, sale_id, SaleBalance(0), None, timestamp)
+            movements = connection.execute(
+                """
+                SELECT m.* FROM inventory_movement AS m JOIN sale_line AS l ON l.id = m.sale_line_id
+                WHERE l.sale_id = ? ORDER BY l.position
+                """,
+                (sale_id,),
+            ).fetchall()
+            products = reverse_movements(connection, movements, cancelled_on, timestamp, cancelled_sale_id=sale_id)
+            record_shortage_use(connection, products, timestamp)
+            return sale_id
+
+        return record_operation(self._path, key, f"cancel_sale:{sale_id}", save)
+
+    def refund_sale(self, key: str, sale_id: str, refunded_on: date) -> str:
+        def save(connection: sqlite3.Connection) -> str:
+            cancellation = self._cancellation(connection, sale_id)
+            if cancellation is None or cancellation.refunded_on is not None:
+                raise ValueError("La venta no tiene un reembolso pendiente.")
+            self._record_refund(connection, sale_id, cancellation.refund_due_minor, refunded_on)
+            return sale_id
+
+        return record_operation(self._path, key, f"refund_sale:{sale_id}", save)
+
+    @staticmethod
+    def _record_refund(connection: sqlite3.Connection, sale_id: str, refund_minor: int, refunded_on: date) -> None:
+        if not refund_minor:
+            raise ValueError("Esta venta no tiene pagos que reembolsar.")
+        last_payment = connection.execute(
+            "SELECT MAX(received_on) FROM effective_payment WHERE sale_id = ? AND amount_minor > 0", (sale_id,)
+        ).fetchone()[0]
+        if refunded_on.isoformat() < last_payment:
+            raise ValueError("La fecha de reembolso no puede ser anterior al último pago que se devuelve.")
+        connection.execute("INSERT INTO sale_refund VALUES (?, ?, ?)", (sale_id, refunded_on.isoformat(), refund_minor))
+
+    @staticmethod
+    def _cancellation(connection: sqlite3.Connection, sale_id: str) -> SaleCancellation | None:
+        row = connection.execute(
+            """
+            SELECT s.*, r.refunded_on, COALESCE(r.amount_minor, 0) AS refund_minor FROM sale_cancellation AS s
+            LEFT JOIN sale_refund AS r ON r.sale_id = s.sale_id WHERE s.sale_id = ?
+            """,
+            (sale_id,),
+        ).fetchone()
+        if row is None:
+            return None
+        return SaleCancellation(
+            date.fromisoformat(row["cancelled_on"]),
+            row["reason"],
+            row["total_minor"],
+            datetime.fromisoformat(row["created_at"]),
+            date.fromisoformat(row["refunded_on"]) if row["refunded_on"] else None,
+            row["refund_minor"],
+            row["refund_due_minor"],
+        )
+
+    @staticmethod
+    def _costs(connection: sqlite3.Connection, sale_id: str) -> tuple[SaleCost, ...]:
+        rows = connection.execute(
+            """
+            SELECT a.*, p.name FROM effective_sale_cost AS a JOIN sale_line AS l ON l.id = a.sale_line_id
+            JOIN product AS p ON p.id = a.product_id WHERE a.sale_id = ? ORDER BY l.position, a.id, a.revision_id
+            """,
+            (sale_id,),
+        )
+        return tuple(
+            SaleCost(
+                row["id"],
+                row["name"],
+                row["quantity"],
+                row["unit_cost_minor"],
+                row["prior_unit_cost_minor"],
+                datetime.fromisoformat(row["revised_at"]) if row["revised_at"] else None,
+                date.fromisoformat(row["original_lot_on"]) if row["original_lot_on"] else None,
+            )
+            for row in rows
+        )
+
     def _timestamp(self) -> str:
         return audit_timestamp(self._clock()).isoformat()
 
     @staticmethod
-    def _collection_state(connection: sqlite3.Connection, sale_id: str) -> tuple[sqlite3.Row, SaleBalance]:
+    def _collection_state(
+        connection: sqlite3.Connection, sale_id: str, *, include_cancelled: bool = False
+    ) -> tuple[sqlite3.Row, SaleBalance]:
         row = connection.execute(
             """
             SELECT s.*, c.name AS customer,
+                   EXISTS (SELECT 1 FROM sale_cancellation AS sc WHERE sc.sale_id = s.id) AS cancelled,
                    (SELECT COALESCE(SUM(amount_minor), 0) FROM effective_payment WHERE sale_id = s.id) AS paid_minor
             FROM sale AS s JOIN customer AS c ON c.id = s.customer_id WHERE s.id = ?
             """,
@@ -355,6 +508,8 @@ class Sales:
         ).fetchone()
         if row is None:
             raise ValueError("No se encontró la venta.")
+        if row["cancelled"] and not include_cancelled:
+            raise ValueError("La venta está cancelada.")
         return row, SaleBalance(row["total_minor"], row["paid_minor"])
 
     @staticmethod
@@ -395,26 +550,24 @@ class Sales:
     def _shortages(connection: sqlite3.Connection, sale_id: str) -> tuple[tuple[str, int], ...]:
         rows = connection.execute(
             """
-            SELECT p.name, SUM(pl.quantity) AS quantity
-            FROM purchase AS pu
-            JOIN purchase_line AS pl ON pl.purchase_id = pu.id
-            JOIN product AS p ON p.id = pl.product_id
-            WHERE pu.source_sale_id = ?
-            GROUP BY p.id
+            SELECT p.name, a.quantity
+            FROM effective_sale_cost AS a JOIN product AS p ON p.id = a.product_id
+            WHERE a.sale_id = ? AND a.lot_id IS NULL
             ORDER BY p.name_key
             """,
             (sale_id,),
         )
-        return tuple((row["name"], row["quantity"]) for row in rows)
+        totals: dict[str, int] = {}
+        for row in rows:
+            totals[row["name"]] = totals.get(row["name"], 0) + row["quantity"]
+        return tuple(totals.items())
 
     @staticmethod
     def _save_line(
         connection: sqlite3.Connection, sale_id: str, position: int, line: SaleLine, sold_on: date, timestamp: str
     ) -> str:
         line_id = str(uuid4())
-        stock = connection.execute(
-            "SELECT COALESCE(SUM(quantity_delta), 0) FROM inventory_movement WHERE product_id = ?", (line.product_id,)
-        ).fetchone()[0]
+        stock = registered_stock(connection, line.product_id)
         if stock - line.quantity < -SQLITE_MAX_INTEGER:
             raise ValueError("La cantidad vendida supera el límite de faltantes del producto.")
         connection.execute(
@@ -430,23 +583,6 @@ class Sales:
         )
         return line_id
 
-    @staticmethod
-    def _available_lots(connection: sqlite3.Connection, product_id: str) -> list[FifoLot]:
-        rows = connection.execute(
-            """
-            SELECT l.id, l.unit_cost_minor,
-                   l.quantity_received - l.quantity_applied_to_shortage - COALESCE(SUM(a.quantity), 0) AS available
-            FROM inventory_lot AS l
-            LEFT JOIN sale_cost_allocation AS a ON a.lot_id = l.id
-            WHERE l.product_id = ?
-            GROUP BY l.id
-            HAVING available > 0
-            ORDER BY l.stocked_on, l.recorded_at, l.id
-            """,
-            (product_id,),
-        )
-        return [FifoLot(row["id"], row["available"], row["unit_cost_minor"]) for row in rows]
-
     def _allocate_line(
         self,
         connection: sqlite3.Connection,
@@ -455,8 +591,9 @@ class Sales:
         line: SaleLine,
         provisional_id: str,
         now: datetime,
+        sold_on: date,
     ) -> None:
-        allocations, missing = allocate_fifo(line.quantity, self._available_lots(connection, line.product_id))
+        allocations, missing = allocate_fifo(line.quantity, available_lots(connection, line.product_id, sold_on))
         connection.executemany(
             """
             INSERT INTO sale_cost_allocation (id, sale_line_id, quantity, unit_cost_minor, lot_id)
@@ -492,21 +629,22 @@ class Sales:
             INSERT INTO purchase_line (id, purchase_id, product_id, quantity, unit_cost_minor, source_sale_line_id)
             VALUES (?, ?, ?, ?, ?, ?)
             """,
-            (provisional_line_id, purchase_id, line.product_id, missing, line.unit_price_minor, line_id),
+            (provisional_line_id, purchase_id, line.product_id, missing, 0, line_id),
         )
         connection.execute(
             """
-            INSERT INTO sale_cost_allocation (id, sale_line_id, quantity, unit_cost_minor, provisional_line_id)
-            VALUES (?, ?, ?, ?, ?)
+            INSERT INTO sale_cost_allocation (id, sale_line_id, quantity, unit_cost_minor, provisional_line_id, cost_unknown)
+            VALUES (?, ?, ?, 0, ?, 1)
             """,
-            (str(uuid4()), line_id, missing, line.unit_price_minor, provisional_line_id),
+            (str(uuid4()), line_id, missing, provisional_line_id),
         )
 
     @classmethod
-    def _save_collection(cls, connection: sqlite3.Connection, sale_id: str, draft: SaleDraft, timestamp: str) -> None:
+    def _save_collection(cls, connection: sqlite3.Connection, sale_id: str, draft: SaleDraft, now: datetime) -> None:
+        timestamp = now.isoformat()
         if draft.initial_minor or draft.mode == "installments":
             cls._insert_payment(connection, sale_id, "initial", draft.initial_minor, draft.received_on, timestamp)
-        due_on = draft.due_on
+        due_on = initial_due_date(draft.balance, draft.mode, business_today(lambda: now), draft.due_on)
         if due_on is not None:
             cls._insert_collection(connection, sale_id, CollectionDate(due_on, draft.expected_minor), timestamp)
 

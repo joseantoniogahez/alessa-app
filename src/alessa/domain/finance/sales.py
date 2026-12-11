@@ -10,11 +10,11 @@ def opening_balance(total_minor: int, initial_minor: int) -> SaleBalance:
     return SaleBalance(total_minor, initial_minor)
 
 
-def initial_due_date(balance: SaleBalance, mode: str, sold_on: date, selected_on: date | None) -> date | None:
+def initial_due_date(balance: SaleBalance, mode: str, today: date | None, selected_on: date | None) -> date | None:
     if balance.is_settled:
         return None
     if mode == "cash":
-        return cash_due_date(sold_on, selected_on)
+        return cash_due_date(today, selected_on) if today is not None else selected_on
     if selected_on is None:
         raise ValueError("Indica la fecha del próximo abono.")
     return selected_on

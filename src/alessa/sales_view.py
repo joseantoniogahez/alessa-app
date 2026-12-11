@@ -9,16 +9,19 @@ from alessa.catalog_view import CatalogView, amount_field
 from alessa.domain.catalog import Product, parse_amount
 from alessa.domain.finance.money import from_minor_units
 from alessa.domain.sales import SaleDraft, SaleLine, SaleMode, sale_total
+from alessa.purchases import Purchases
 from alessa.purchases_view import date_field, read_date
 from alessa.sale_detail_view import SaleDetailView, mode_name, money
 from alessa.sales import RecordedSale, Sales
 
 
 def shortage_message(shortages: tuple[tuple[str, int], ...]) -> str:
-    return "Faltante de esta venta · " + ", ".join(f"{name}: {quantity}" for name, quantity in shortages)
+    return "Unidades con costo pendiente · " + ", ".join(f"{name}: {quantity}" for name, quantity in shortages)
 
 
-def sale_preview(editors: list["SaleLineFields"], products: dict[str, Product]) -> tuple[str, str]:
+def sale_preview(
+    editors: list["SaleLineFields"], products: dict[str, Product], available: Callable[[set[str]], dict[str, int]]
+) -> tuple[str, str]:
     lines = []
     for editor in editors:
         try:
@@ -29,13 +32,13 @@ def sale_preview(editors: list["SaleLineFields"], products: dict[str, Product]) 
     requested: Counter[str] = Counter()
     for line in lines:
         requested[line.product_id] += line.quantity
+    quantities = available(set(requested))
     shortages = [
-        f"{products[key].details.name}: {products[key].available} disponibles, "
-        f"faltan {units - products[key].available} para esta venta"
+        f"{products[key].details.name}: {quantity} unidades con costo disponible, faltan {units - quantity}"
         for key, units in requested.items()
-        if units > products[key].available
+        if (quantity := quantities.get(key, units)) < units
     ]
-    return total, f"{'. '.join(shortages)}. Se creará una compra provisional." if shortages else ""
+    return total, f"{'. '.join(shortages)}. El costo de las unidades faltantes quedará pendiente." if shortages else ""
 
 
 class SaleLineFields:
@@ -68,13 +71,18 @@ class CollectionFields:
     def __init__(self, today: date) -> None:
         self.paid = amount_field("Pago inicial (MXN)", 0)
         self.received_on = date_field("Fecha del pago inicial", today)
-        self.due_on = ft.TextField(label="Fecha de cobro", hint_text="AAAA-MM-DD")
-        self.due_hint = ft.Text("Si dejas la fecha de cobro vacía, se usa la fecha de venta.")
+        self.cash_default = today.isoformat()
+        self.due_on = date_field("Fecha de cobro", today)
+        self.due_hint = ft.Text("Si dejas la fecha de cobro vacía, se usa hoy.")
         self.expected = amount_field("Importe esperado del próximo abono (MXN, opcional)")
         self.expected.visible = False
         self.controls = [self.paid, self.received_on, self.due_on, self.due_hint, self.expected]
 
     def set_mode(self, mode: SaleMode) -> None:
+        if mode == "installments" and not self.expected.visible and self.due_on.value == self.cash_default:
+            self.due_on.value = ""
+        if mode == "cash" and not (self.due_on.value or "").strip():
+            self.due_on.value = self.cash_default
         self.expected.visible = mode == "installments"
         self.due_on.label = "Fecha del próximo abono" if self.expected.visible else "Fecha de cobro"
         self.due_hint.visible = not self.expected.visible
@@ -90,8 +98,11 @@ class CollectionFields:
 
 
 class SaleLinesForm:
-    def __init__(self, screen: CatalogView, products: dict[str, Product]) -> None:
+    def __init__(
+        self, screen: CatalogView, products: dict[str, Product], available: Callable[[set[str]], dict[str, int]]
+    ) -> None:
         self.screen = screen
+        self.available = available
         self.products = products
         self.editors: list[SaleLineFields] = []
         self.mode: SaleMode = "cash"
@@ -107,7 +118,7 @@ class SaleLinesForm:
         self.append_line()
 
     def refresh(self) -> None:
-        self.total.value, self.notice.value = sale_preview(self.editors, self.products)
+        self.total.value, self.notice.value = sale_preview(self.editors, self.products, self.available)
         self.screen.page.update()
 
     def set_mode(self, mode: SaleMode) -> None:
@@ -151,12 +162,14 @@ class SaleLinesForm:
 
 
 class SalesView:
-    def __init__(self, screen: CatalogView, sales: Sales, go_home: Callable[[], None]) -> None:
+    def __init__(self, screen: CatalogView, sales: Sales, purchases: Purchases, go_home: Callable[[], None]) -> None:
         self.screen = screen
         self.sales = sales
         self.go_home = go_home
-        self.detail = SaleDetailView(screen, sales, self.show_sales)
-        self.receivable_detail = SaleDetailView(screen, sales, self.show_receivables, back_label="Volver a cobros")
+        self.detail = SaleDetailView(screen, sales, purchases, self.show_sales)
+        self.receivable_detail = SaleDetailView(
+            screen, sales, purchases, self.show_receivables, back_label="Volver a cobros"
+        )
 
     def show_receivables(self) -> None:
         today = self.sales.today()
@@ -207,7 +220,9 @@ class SalesView:
         sales = self.sales.sales()
         for sale in sales:
             detail = f"{sale.sold_on:%d/%m/%Y} · ${from_minor_units(sale.total_minor)}"
-            if sale.shortages:
+            if sale.cancelled:
+                detail += " · Cancelada"
+            elif sale.shortages:
                 detail += f"\n{shortage_message(sale.shortages)}"
             rows.append(
                 ft.ListTile(
@@ -250,7 +265,16 @@ class SalesView:
         )
         sold_on = date_field("Fecha de venta", today)
         collection = CollectionFields(today)
-        lines_form = SaleLinesForm(self.screen, products)
+
+        def available(product_ids: set[str]) -> dict[str, int]:
+            try:
+                selected = read_date(sold_on)
+            except ValueError:
+                return {}
+            return self.sales.available_on(product_ids, selected)
+
+        lines_form = SaleLinesForm(self.screen, products, available)
+        sold_on.on_change = lines_form.update_values
 
         def selected_mode() -> SaleMode:
             return "installments" if mode.value == "installments" else "cash"

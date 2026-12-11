@@ -25,7 +25,7 @@ def open_sale(path: Path, paid: int = 20_000) -> tuple[Sales, str]:
     customer = catalog.add_customer(CustomerDetails("Cliente ficticio", None))
     product = catalog.add_product(ProductDetails("Perfume", 50_000, 60_000))
     sales = Sales(path, lambda: NOW)
-    draft = SaleDraft(customer, SALE_DAY, "cash", (SaleLine(product, 1, 50_000),), paid, NOVEMBER)
+    draft = SaleDraft(customer, SALE_DAY, "cash", (SaleLine(product, 1, 50_000),), paid, NOVEMBER, SALE_DAY)
     return sales, sales.add_sale("sale", draft)
 
 
@@ -131,7 +131,9 @@ def test_adjustment_reopens_settled_sale_and_keeps_original_sale_cost(tmp_path: 
     ]
     with closing(connect(path)) as connection:
         assert connection.execute("SELECT unit_price_minor FROM sale_line").fetchone()[0] == 50_000
-        assert connection.execute("SELECT unit_cost_minor FROM sale_cost_allocation").fetchone()[0] == 50_000
+        assert connection.execute("SELECT cost_unknown FROM sale_cost_allocation").fetchone()[0] == 1
+        assert reopened.costs[0].unit_cost_minor is None
+    assert [item.delta_minor for item in reopened.adjustments] == [10_000, -40_000, 10_000]
 
 
 def test_correction_can_reopen_or_close_a_sale_and_preserves_payment_history(tmp_path: Path) -> None:

@@ -74,7 +74,7 @@ def test_sale_allocates_fifo_in_capture_order_and_preserves_edited_prices(tmp_pa
     with closing(connect(path)) as connection:
         rows = connection.execute(
             """
-            SELECT l.position, a.quantity, a.unit_cost_minor FROM sale_cost_allocation AS a
+            SELECT l.position, a.quantity, a.unit_cost_minor FROM effective_sale_cost AS a
             JOIN sale_line AS l ON l.id = a.sale_line_id ORDER BY l.position, a.unit_cost_minor
             """
         ).fetchall()
@@ -85,7 +85,7 @@ def test_sale_allocates_fifo_in_capture_order_and_preserves_edited_prices(tmp_pa
         assert connection.execute("PRAGMA foreign_key_check").fetchall() == []
 
 
-def test_shortage_confirmation_keeps_sale_cost_and_next_sale_uses_free_lot(tmp_path: Path) -> None:
+def test_shortage_confirmation_updates_sale_cost_and_releases_other_lot(tmp_path: Path) -> None:
     path = tmp_path / "alessa.sqlite3"
     catalog = Catalog(path, lambda: NOW)
     product = catalog.add_product(ProductDetails("Perfume", 15_000, 18_000), OpeningStock(1, 9_000))
@@ -99,7 +99,8 @@ def test_shortage_confirmation_keeps_sale_cost_and_next_sale_uses_free_lot(tmp_p
     assert [(item.available, item.shortage) for item in catalog.products()] == [(0, 1), (0, 1)]
     (pending,) = purchases.purchases()
     assert pending.dates is None
-    assert [line.details.unit_cost_minor for line in pending.lines] == [15_000, 2_000]
+    assert [line.prior_unit_cost_minor for line in pending.lines] == [None, None]
+    assert [line.pending_quantity for line in pending.lines] == [1, 1]
     purchases.add_purchase("regular", PurchaseDates(TODAY, TODAY), [PurchaseLine(product, 1, 11_000)])
     assert purchases.purchases()[0].dates is None
     assert catalog.products()[1].stock == 0
@@ -116,11 +117,11 @@ def test_shortage_confirmation_keeps_sale_cost_and_next_sale_uses_free_lot(tmp_p
     assert len(purchases.purchases()) == 2
     with closing(connect(path)) as connection:
         sql = """
-            SELECT SUM(a.quantity * a.unit_cost_minor) FROM sale_cost_allocation AS a
+            SELECT SUM(a.quantity * a.unit_cost_minor) FROM effective_sale_cost AS a
             JOIN sale_line AS l ON l.id = a.sale_line_id WHERE l.sale_id = ? AND l.product_id = ?
         """
-        assert connection.execute(sql, (sale_id, product)).fetchone()[0] == 24_000
-        assert connection.execute(sql, (next_id, product)).fetchone()[0] == 12_000
+        assert connection.execute(sql, (sale_id, product)).fetchone()[0] == 21_000
+        assert connection.execute(sql, (next_id, product)).fetchone()[0] == 11_000
         assert connection.execute("PRAGMA foreign_key_check").fetchall() == []
 
 
@@ -141,7 +142,7 @@ def test_initial_payment_and_due_date(
     product = catalog.add_product(ProductDetails("Perfume", 15_000, 18_000))
     customer = catalog.add_customer(CustomerDetails("Cliente ficticio", None))
     expected = 9_000 if mode == "installments" else None
-    sales = Sales(path)
+    sales = Sales(path, lambda: NOW)
     sales.add_sale(
         "sale", SaleDraft(customer, TODAY, mode, (SaleLine(product, 1, 15_000),), paid, TODAY, chosen, expected)
     )
@@ -190,7 +191,7 @@ def test_sale_late_rollback_can_retry_concurrently_with_same_key(tmp_path: Path)
 
 def test_concurrent_sales_allocate_the_last_unit_only_once(tmp_path: Path) -> None:
     path = tmp_path / "alessa.sqlite3"
-    catalog = Catalog(path)
+    catalog = Catalog(path, lambda: NOW)
     product = catalog.add_product(ProductDetails("Perfume", 15_000, 18_000), OpeningStock(1, 9_000))
     customer = catalog.add_customer(CustomerDetails("Cliente ficticio", None))
     sales = Sales(path)
@@ -204,5 +205,5 @@ def test_concurrent_sales_allocate_the_last_unit_only_once(tmp_path: Path) -> No
     assert sorted(sale.shortages for sale in sales.sales()) == [(), (("Perfume", 1),)]
     assert catalog.products()[0].stock == -1
     with closing(connect(path)) as connection:
-        costs = connection.execute("SELECT unit_cost_minor FROM sale_cost_allocation ORDER BY unit_cost_minor")
-        assert [row[0] for row in costs] == [9_000, 15_000]
+        costs = connection.execute("SELECT unit_cost_minor FROM effective_sale_cost ORDER BY unit_cost_minor")
+        assert [row[0] for row in costs] == [None, 9_000]

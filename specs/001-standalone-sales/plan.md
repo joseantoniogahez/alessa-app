@@ -1,6 +1,6 @@
 # Plan técnico inicial
 
-Estado · Aprobado el 4 de diciembre de 2026 en T-003. Incorpora las decisiones confirmadas hasta D-037.
+Estado · Plan inicial aprobado en T-003. T-005 a T-013 recogen evidencia de la versión anterior. La ejecución actual sigue la [revisión financiera](#revisión-financiera-y-cancelaciones).
 
 Aplicar las [reglas técnicas](../../docs/technical-rules.md). T-014 documenta las versiones, los comandos, el bloqueo de dependencias y el umbral de cobertura.
 
@@ -61,7 +61,7 @@ El primer intento, con Xcode 16.4, falló al compilar `device_info_plus` 13.3.0 
 
 ## Respaldo y restauración
 
-Estado · Aprobado.
+El flujo acepta respaldos compatibles de v1 a v5. Las comprobaciones de la revisión actual se registran en T-024.
 
 - Crear un archivo SQLite descargable, por ejemplo `alessa-respaldo-2026-12-04.sqlite3`, mediante la API de respaldo de SQLite. La copia incluye los datos locales, los historiales y la versión del esquema. [API de respaldo de SQLite](https://www.sqlite.org/backup.html)
 - Restaurar desde un archivo elegido por la vendedora. Verificar en una copia temporal que sea una base de Alessa, que su esquema sea compatible y que pasen las comprobaciones de integridad y claves foráneas. Aplicar las migraciones necesarias a esa copia. [Comprobaciones de SQLite](https://www.sqlite.org/pragma.html#pragma_integrity_check)
@@ -163,7 +163,7 @@ En la app de escritorio de Windows se abrió Estadísticas, se visualizó el per
 
 ## Excel y respaldos · T-012
 
-La exportación usa los datos del periodo mostrado en Estadísticas. **Resumen** incluye las fechas y los siete indicadores con su cálculo. **Detalle** incluye fecha, tipo, referencia, descripción e importes. Al filtrar por indicador, la suma de su importe aplicado corresponde al total de Resumen. El desglose identifica el envío y los costos provisionales. Los importes que superan la precisión numérica de Excel se guardan como texto decimal exacto. La dependencia de ejecución XlsxWriter 3.3.5 se fija en `uv.lock` y se distribuye como un paquete Python sin extensiones nativas. [Distribución de XlsxWriter](https://pypi.org/project/xlsxwriter/3.3.5/#files)
+En la versión inicial, la exportación usa los datos del periodo mostrado en Estadísticas. **Resumen** incluye las fechas y los siete indicadores con su cálculo. **Detalle** incluye fecha, tipo, referencia, descripción e importes. Al filtrar por indicador, la suma de su importe aplicado corresponde al total de Resumen. El desglose identifica el envío y los costos provisionales. Los importes que superan la precisión numérica de Excel se guardan como texto decimal exacto. La dependencia de ejecución XlsxWriter 3.3.5 se fija en `uv.lock` y se distribuye como un paquete Python sin extensiones nativas. [Distribución de XlsxWriter](https://pypi.org/project/xlsxwriter/3.3.5/#files)
 
 En Respaldos, accesible desde el menú inferior, se puede guardar una copia, elegir un archivo para restaurar y descargar la copia anterior. El selector móvil recibe el contenido del archivo. En escritorio se elige la carpeta y se conserva cualquier archivo con el mismo nombre mediante un sufijo en la nueva descarga. La validación y la copia SQLite se ejecutan fuera del hilo de interfaz. [Selector de archivos de Flet](https://flet.dev/docs/services/filepicker/)
 
@@ -172,6 +172,8 @@ En Windows se abrió el archivo generado en Microsoft Excel y se comprobaron las
 Durante T-012, la preparación de dependencias de Android incluyó XlsxWriter en las tres arquitecturas y el intento de empaquetado quedó sin APK. T-013A generó el APK de emulador y verificó estos flujos sin conexión. La verificación de exportación y restauración en iOS corresponde a T-013C.
 
 ## Circuito móvil sin conexión · T-013
+
+Evidencia y circuito histórico de la versión previa a la revisión financiera.
 
 Instalar una compilación del MVP que incluya T-015 en un dispositivo de prueba con datos ficticios. Registrar plataforma, versión de sistema, dispositivo o simulador y referencia de la compilación. Antes de abrir Alessa, desconectar Wi‑Fi y datos móviles. En Android, comprobar que no hay red predeterminada. En un simulador que comparte la red del equipo, verificar también el aislamiento de esa red. Mantener la desconexión durante la captura, el reinicio, la exportación y la restauración.
 
@@ -216,7 +218,7 @@ uv run --locked flet build apk --yes --python-version 3.12 --arch arm64-v8a --fl
 ## Observaciones de revisión para la siguiente etapa
 
 - **Respaldo anterior.** En una prueba con una base temporal, un bloqueo impidió restaurar y se conservaron los datos activos. El intento sí sustituyó la copia anterior interna con una nueva captura de la base activa. Si se necesita conservar la copia de una restauración previa, exportarla antes de intentar otra restauración.
-- **Captura retroactiva y FIFO.** Una venta fechada el 4 de diciembre usó una unidad de $90 de una compra fechada el 5 de diciembre que ya estaba capturada. La asignación usa los lotes disponibles al capturar y ordena por fecha de ingreso. Queda por decidir si, al registrar operaciones retroactivas, la fecha de venta debe limitar qué lotes se pueden costear. La elección cambia el costo y la ganancia del periodo.
+- **Captura retroactiva y FIFO.** En la versión del piloto, una venta fechada el 4 de diciembre usó una unidad de $90 de una compra fechada el 5 de diciembre. T-017 aplica D-039 y limita el costeo a lotes recibidos a más tardar el día de la venta.
 
 ## Verificación de persistencia · T-002
 
@@ -226,3 +228,42 @@ Una prueba aislada en SQLite 3.45.3 confirmó que las claves foráneas rechazan 
 - Probar reintentos con la misma clave de operación y dos conexiones que intenten consumir el mismo lote o registrar un pago sobre el mismo saldo.
 - Al incorporar la segunda versión de esquema, migrar una base de la versión anterior con ventas, compras y abonos ficticios. Comprobar la conservación de historiales y el rollback ante error. Ejercitar la restauración con una copia válida e incompatible según T-012.
 - Reproducir los [casos del modelo](data-model.md#casos-verificables) cuando se implementen los flujos correspondientes.
+
+## Revisión financiera y cancelaciones
+
+| Tarea | Discrepancia e impacto | Aceptación y verificación |
+| --- | --- | --- |
+| T-016 | Ventas y fechas de dominio sugerían la fecha de venta. | Venta retroactiva sugiere hoy en zona de negocio y acepta una fecha lejana. |
+| T-017 | FIFO omitía la fecha. Compras y Estadísticas conservaban el costo provisional igual al precio. | Comprobar faltante, compra real elegible, lote posterior, reapertura y migración v4. |
+| T-018 | Sales.adjust_total conservaba el historial. Detalle y XLSX omitían parte de su presentación. | Probar dos ajustes con fecha, delta, saldo e historial en los reportes. |
+| T-019 | Ventas, Inicio, catálogo y reportes carecían de cancelaciones. | Probar cierre, stock, reembolso por fecha, rollback y reintento. |
+| T-020 | Compras y estadísticas solo distinguían pagadas y provisionales. | Cancelar y restaurar una compra independiente con stock, flujo e historial. Detectar dependencias. |
+| T-021 | Estadísticas y XLSX descontaban compras pagadas de la ganancia. | Validar fórmulas, detalle, costos pendientes, precio original y reversas. |
+| T-022 | Una compra vinculada puede cambiar costo, stock o envío. | Bloqueada por decisión de producto. |
+| T-023 | No existe entidad ni flujo de pedido anticipado. | Pendiente de decisión de producto. |
+| T-024 | La evidencia móvil previa corresponde a la versión anterior. | Ejecutar matriz técnica y registrar escritorio, restauración y plataformas pendientes. |
+
+Probar migración y restauración con datos ficticios v4 y v5.
+
+### Archivos y comprobaciones
+
+- [Sales](../../src/alessa/sales.py), [captura](../../src/alessa/sales_view.py) y [detalle](../../src/alessa/sale_detail_view.py). Comprobar el vencimiento, los cambios de precio, la cartera y la reversión con [ventas](../../tests/test_sales.py), [cobros](../../tests/test_sale_collections.py) y [eventos Flet](../../tests/test_sales_view.py).
+- [Purchases](../../src/alessa/purchases.py), [inventario](../../src/alessa/inventory.py) y [Compras](../../src/alessa/purchases_view.py). Comprobar confirmación, restauración, dependencias, rollback y reintento con [compras](../../tests/test_purchases.py) y [revisión financiera](../../tests/test_financial_revision.py).
+- [Statistics](../../src/alessa/statistics.py), [fórmulas](../../src/alessa/domain/finance/statistics.py), [Estadísticas](../../src/alessa/statistics_view.py) y [Excel](../../src/alessa/excel.py). Contrastar importes en [estadísticas](../../tests/test_statistics.py) y verificar hojas, fórmulas e historiales en [Excel](../../tests/test_excel.py).
+- Las [migraciones](../../src/alessa/database.py) y [validación de respaldos](../../src/alessa/backups.py). Comprobar migración v4, fallo transaccional y restauración v5 con [revisión financiera](../../tests/test_financial_revision.py) y [respaldos](../../tests/test_backups.py).
+
+### Recorrido de la revisión
+
+1. Abrir una base ficticia anterior o restaurar su respaldo. Revisar las fechas, abonos y ajustes migrados. Comprobar el costo anterior y el costo vigente de una compra elegible.
+2. Capturar una venta retroactiva de contado. Comprobar fecha de cobro sugerida, edición de fecha y costo pendiente si el único lote se recibió después. Registrar o vincular una compra elegible y revisar que el importe acordado y los pagos se conservan.
+3. Ajustar el total dos veces y abrir el detalle de venta y el XLSX. Revisar original, deltas, motivos y las fórmulas de rentabilidad y efectivo.
+4. Cancelar la venta. Comprobar la salida compensada, vencimientos cerrados e historial de pagos. Registrar un reembolso en otro periodo y verificar su salida de efectivo.
+5. Cancelar y restaurar una compra independiente. Verificar su historial, movimiento de stock y efectivo por periodo. Comprobar el estado de una compra con envío vinculado.
+6. Guardar y restaurar un respaldo. Reiniciar la app y revisar el historial recuperado. Registrar las comprobaciones ejecutadas y la plataforma.
+
+### Evidencia de la revisión
+
+- En Windows con Python 3.12.7 pasaron 108 pruebas. El hook de cobertura confirmó 100 % de líneas y ramas en el dominio financiero. También pasaron los hooks de Ruff, detección de secretos, mypy, Bandit y auditoría de dependencias, ejecutados con los comandos de T-014. Las pruebas usaron bases ficticias temporales y verificaron migración v4, rollback, restauración v5 y el rechazo de un cambio de estado anterior a la creación de una compra por confirmar. Se ejercitaron también los eventos Flet de cancelación y restauración de una compra en Windows, con historial y cambios de existencia.
+- En un emulador Android 15 (API 35, x86_64) se instaló la compilación de depuración, se activó el modo avión y se comprobó que el sistema carecía de red predeterminada. Desde Respaldos se restauró una base v4 ficticia. En la interfaz se registraron el segundo ajuste, la cancelación y el reembolso en días distintos. Después de reiniciar el emulador se verificaron la cartera vacía, los dos ajustes, el cobro corregido, los costos legados y reales y los dos movimientos compensatorios en la base v5. El SHA-256 del APK fue 9c8c6c70ef379fbf238732c85ea7a294b877dafcfbaf44f7225a408c06754b8d.
+- Desde el emulador se guardaron el XLSX y un respaldo SQLite usando el selector local. Se inspeccionaron las hojas, las fórmulas y la integridad del respaldo v5. La pérdida recurrente de conexión con el emulador dejó pendiente el recorrido interactivo completo de captura retroactiva y cambios de estado de compras en Android. Esos casos se cubrieron en Windows con pytest y eventos Flet.
+- iOS y dispositivos físicos quedan pendientes para esta revisión.

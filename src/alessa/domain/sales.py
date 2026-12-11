@@ -61,7 +61,7 @@ class SaleDraft:
             raise ValueError("Escribe un importe esperado válido.")
         balance = opening_balance(total, self.initial_minor)
         object.__setattr__(self, "balance", balance)
-        object.__setattr__(self, "due_on", initial_due_date(balance, self.mode, self.sold_on, self.selected_due_on))
+        object.__setattr__(self, "due_on", initial_due_date(balance, self.mode, None, self.selected_due_on))
 
 
 @dataclass(frozen=True, slots=True)

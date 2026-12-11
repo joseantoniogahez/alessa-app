@@ -17,6 +17,6 @@ def business_today(clock: Callable[[], datetime]) -> date:
     return audit_timestamp(clock()).astimezone(BUSINESS_ZONE).date()
 
 
-def cash_due_date(sold_on: date, selected_on: date | None = None) -> date:
-    """Default a cash sale's due date to the sale date."""
-    return sold_on if selected_on is None else selected_on
+def cash_due_date(today: date, selected_on: date | None = None) -> date:
+    """Default a cash sale's due date to the current business date."""
+    return today if selected_on is None else selected_on

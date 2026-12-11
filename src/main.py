@@ -30,6 +30,7 @@ async def main(page: ft.Page) -> None:
         if storage is None:
             support = await ft.StoragePaths().get_application_support_directory()
             storage = str(Path(support) / "data")
+        print(f"{storage=}")
         path = Path(storage) / "Alessa" / "alessa.sqlite3"
         catalog = Catalog(path)
         purchases = Purchases(path)
@@ -56,7 +57,7 @@ async def main(page: ft.Page) -> None:
 
     statistics_view = StatisticsView(view, statistics, picker, show_home)
     backup_view = BackupView(view, backups, picker, show_home)
-    sales_view = SalesView(view, sales, show_home)
+    sales_view = SalesView(view, sales, purchases, show_home)
     navigation = BottomNavigation(
         page,
         (

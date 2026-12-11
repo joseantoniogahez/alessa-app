@@ -12,6 +12,9 @@ MOVEMENT_LABELS = {
     "purchase": "Compra",
     "sale": "Venta",
     "adjustment": "Ajuste",
+    "sale_cancellation": "Cancelación de venta",
+    "cancel": "Cancelación de compra",
+    "restore": "Restauración de compra",
 }
 
 

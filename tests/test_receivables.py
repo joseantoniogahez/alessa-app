@@ -26,7 +26,7 @@ def test_receivables_order_active_dates_and_refresh_after_sale_changes(tmp_path:
         "installments", SaleDraft(customer, TODAY, "installments", (line,), 0, TODAY, TOMORROW, 10_000)
     )
     cash_today = sales.add_sale("cash", SaleDraft(customer, TODAY, "cash", (line,), 0, TODAY))
-    overdue = sales.add_sale("overdue", SaleDraft(customer, YESTERDAY, "cash", (line,), 20_000, YESTERDAY))
+    overdue = sales.add_sale("overdue", SaleDraft(customer, YESTERDAY, "cash", (line,), 20_000, YESTERDAY, YESTERDAY))
     settled = sales.add_sale("settled", SaleDraft(customer, TODAY, "cash", (line,), 50_000, TODAY))
 
     assert Sales(path).receivables() == [

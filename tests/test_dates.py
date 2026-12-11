@@ -22,7 +22,7 @@ def test_rejects_instant_without_timezone() -> None:
         business_today(lambda: datetime(2026, 12, 5))
 
 
-def test_cash_due_date_defaults_to_sale_date_and_accepts_override() -> None:
-    sold_on = date(2026, 12, 4)
-    assert cash_due_date(sold_on) == sold_on
-    assert cash_due_date(sold_on, date(2026, 12, 6)) == date(2026, 12, 6)
+def test_cash_due_date_defaults_to_business_today_and_accepts_override() -> None:
+    today = date(2026, 12, 4)
+    assert cash_due_date(today) == today
+    assert cash_due_date(today, date(2026, 12, 6)) == date(2026, 12, 6)

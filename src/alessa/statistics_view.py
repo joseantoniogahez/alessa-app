@@ -6,7 +6,7 @@ from pathlib import Path
 import flet as ft
 
 from alessa.catalog_view import CatalogView
-from alessa.domain.finance.statistics import Indicator, Period, ReportLine, StatisticsReport
+from alessa.domain.finance.statistics import REPORT_AREAS, Indicator, Period, ReportLine, StatisticsReport
 from alessa.downloads import save_download
 from alessa.excel import export_workbook
 from alessa.purchases_view import date_field, read_date
@@ -81,15 +81,6 @@ class StatisticsView:
                 self.screen.page.update()
 
         export.on_click = download
-        tiles = [
-            ft.ListTile(
-                title=ft.Text(indicator.label),
-                subtitle=ft.Text(money(indicator.total_minor)),
-                trailing=ft.Icon(ft.Icons.CHEVRON_RIGHT),
-                on_click=self._open_indicator(report, indicator),
-            )
-            for indicator in report.indicators()
-        ]
         self.screen.show(
             "Estadísticas",
             ft.TextButton("Volver a inicio", on_click=self.back),
@@ -99,8 +90,27 @@ class StatisticsView:
             ft.Text(f"Periodo del {report.period.start:%d/%m/%Y} al {report.period.end:%d/%m/%Y}"),
             export,
             ft.Semantics(live_region=True, content=status),
-            *tiles,
+            *self._indicator_tiles(report),
         )
+
+    def _indicator_tiles(self, report: StatisticsReport) -> list[ft.Control]:
+        indicators = report.indicators()
+        tiles: list[ft.Control] = []
+        for area in REPORT_AREAS:
+            tiles.append(ft.Text(area, weight=ft.FontWeight.BOLD))
+            tiles.extend(
+                ft.ListTile(
+                    title=ft.Text(indicator.label),
+                    subtitle=ft.Text(
+                        money(indicator.total_minor) + (" · Cálculo parcial" if indicator.partial else "")
+                    ),
+                    trailing=ft.Icon(ft.Icons.CHEVRON_RIGHT),
+                    on_click=self._open_indicator(report, indicator),
+                )
+                for indicator in indicators
+                if indicator.area == area
+            )
+        return tiles
 
     def _open_indicator(
         self, report: StatisticsReport, indicator: Indicator
@@ -130,9 +140,15 @@ class StatisticsView:
 
     @staticmethod
     def _line_tile(line: ReportLine, sign: int) -> ft.ListTile:
-        detail = f"{line.on:%d/%m/%Y} · {money(sign * line.amount_minor)}"
-        if line.quantity > 1:
-            detail += f" · {line.quantity} × {money(line.unit_amount_minor)}"
-        if line.provisional:
-            detail += " · Costo provisional registrado en la venta"
-        return ft.ListTile(title=ft.Text(line.description), subtitle=ft.Text(detail))
+        parts = [f"{line.on:%d/%m/%Y}"]
+        if line.unit_amount_minor is None:
+            parts.append(f"{line.quantity} · Costo pendiente")
+        else:
+            parts.append(money(sign * line.amount_minor))
+            if line.quantity > 1:
+                parts.append(f"{line.quantity} × {money(line.unit_amount_minor)}")
+        if line.event_on is not None:
+            parts.append(f"Registrado el {line.event_on:%d/%m/%Y}")
+        if line.note:
+            parts.append(line.note)
+        return ft.ListTile(title=ft.Text(line.description), subtitle=ft.Text(" · ".join(parts)))
